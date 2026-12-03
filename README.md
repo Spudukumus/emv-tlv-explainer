@@ -1,6 +1,6 @@
 # emv-tlv-explainer
 
-Decode EMV chip-card data (BER-TLV records and card responses) and get a plain-English explanation of what it means.
+Decode EMV chip-card data (TLV Data and Card Responses) and get a plain-English explanation of what it means.
 
 A Python (FastAPI) service that parses EMV data against the public EMV tag dictionary, with a Claude-powered endpoint that explains the result and flags anything unusual. Deployed to Azure.
 
