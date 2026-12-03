@@ -32,3 +32,31 @@ jobs:
 
       - name: Test
         run: pytest
+
+  image:
+    name: Build image and check health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: docker build -t emv-tlv-explainer:ci .
+
+      - name: Run
+        run: docker run -d --name app -p 8000:8000 emv-tlv-explainer:ci
+
+      - name: Check /health
+        run: |
+          for i in $(seq 1 15); do
+            if body=$(curl -fsS http://localhost:8000/health); then
+              echo "$body"
+              test "$body" = '{"status":"ok"}'
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "App did not answer /health within 30s"
+          docker logs app
+          exit 1

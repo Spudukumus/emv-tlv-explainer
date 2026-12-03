@@ -1,0 +1,92 @@
+name: Deploy
+
+# Runs after CI passes on a push to main (ADR-0004, ADR-0005).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, push and deploy
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      APP_NAME: ${{ vars.CONTAINER_APP_NAME }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Name the image
+        run: |
+          repo="${GITHUB_REPOSITORY,,}"
+          echo "IMAGE_REPO=$repo" >> "$GITHUB_ENV"
+          echo "IMAGE=ghcr.io/$repo:$SHA" >> "$GITHUB_ENV"
+
+      - name: Build and push to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      # Container Apps pulls without registry credentials, so the package must be public.
+      - name: Check the image is publicly pullable
+        run: |
+          token=$(curl -fsS "https://ghcr.io/token?scope=repository:$IMAGE_REPO:pull" | jq -r .token)
+          if ! curl -fsS -o /dev/null \
+              -H "Authorization: Bearer $token" \
+              -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+              "https://ghcr.io/v2/$IMAGE_REPO/manifests/$SHA"; then
+            echo "::error::ghcr.io/$IMAGE_REPO is not public. Set the package's visibility to Public in its GitHub package settings, then re-run this workflow."
+            exit 1
+          fi
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Container Apps
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          # Port first (app-level, no new revision), so the new revision is probed on the right port.
+          az containerapp ingress update -n "$APP_NAME" -g "$RESOURCE_GROUP" --target-port 8000 --only-show-errors -o none
+          az containerapp update -n "$APP_NAME" -g "$RESOURCE_GROUP" --image "$IMAGE" --only-show-errors -o none
+          fqdn=$(az containerapp show -n "$APP_NAME" -g "$RESOURCE_GROUP" --query properties.configuration.ingress.fqdn -o tsv)
+          echo "APP_URL=https://$fqdn" >> "$GITHUB_ENV"
+
+      # The app scales to zero, so the first request may wait for a cold start.
+      # A healthy answer alone could come from the previous revision, so also
+      # require that the revision taking traffic runs this commit's image.
+      - name: Smoke check /health on the new revision
+        run: |
+          for i in $(seq 1 18); do
+            serving=$(az containerapp revision list -n "$APP_NAME" -g "$RESOURCE_GROUP" \
+              --query "[?properties.trafficWeight==\`100\`].properties.template.containers[0].image | [0]" -o tsv)
+            if [ "$serving" = "$IMAGE" ] && body=$(curl -fsS --max-time 20 "$APP_URL/health"); then
+              echo "Serving $serving: $body"
+              test "$body" = '{"status":"ok"}'
+              exit 0
+            fi
+            echo "Attempt $i: serving '${serving:-none}', waiting for $IMAGE to answer /health"
+            sleep 10
+          done
+          echo "::error::$IMAGE was not serving a healthy /health at $APP_URL after 18 attempts"
+          exit 1
