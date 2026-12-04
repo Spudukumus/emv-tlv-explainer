@@ -3,774 +3,1032 @@
     "name": "Issuer Identification Number (IIN)",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The number that identifies the card's industry and issuer; it forms the first digits of the card number.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "4F": {
     "name": "Application Dedicated File (ADF) Name",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Application Identifier (AID) of a payment application on the card: which scheme and product it is.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "50": {
     "name": "Application Label",
     "format": "ans",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A short name for the application, such as the scheme's product name, that a terminal can show the cardholder.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "56": {
     "name": "Track 1 Data",
     "format": "ans",
     "sensitive": true,
-    "source": "EMV Contactless Book C-2 Kernel 2 Specification (EMVCo), Annex A Data Dictionary"
+    "source": "EMV Contactless Book C-2 Kernel 2 Specification (EMVCo), Annex A Data Dictionary",
+    "note": "The card's Track 1 data, as it would be read from the magnetic stripe, without its sentinels or check character. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Contactless Book C-2 Kernel 2 Specification (EMVCo), Annex A Data Dictionary"
   },
   "57": {
     "name": "Track 2 Equivalent Data",
     "format": "b",
     "sensitive": true,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The card's Track 2 data, as it would be read from the magnetic stripe: the card number, a D separator, the expiration date, the service code and discretionary data. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5A": {
     "name": "Application Primary Account Number (PAN)",
     "format": "cn",
     "sensitive": true,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The card number (PAN) of the cardholder's account. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F20": {
     "name": "Cardholder Name",
     "format": "ans",
     "sensitive": true,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The cardholder's name as held on the card. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F24": {
     "name": "Application Expiration Date",
     "format": "n",
     "sensitive": true,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The date, as YYMMDD, after which the card's application must no longer be used. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F25": {
     "name": "Application Effective Date",
     "format": "n",
     "sensitive": true,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The date, as YYMMDD, from which the card's application may be used. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F28": {
     "name": "Issuer Country Code",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The country of the card's issuer, as an ISO 3166 numeric country code.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F2A": {
     "name": "Transaction Currency Code",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The currency of the transaction, as an ISO 4217 numeric currency code.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F2D": {
     "name": "Language Preference",
     "format": "an",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "Up to four languages the cardholder prefers, in order, as two-letter ISO 639 codes, so the terminal can pick the language of its messages.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F30": {
     "name": "Service Code",
     "format": "n",
     "sensitive": true,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The three-digit service code from the card's magnetic stripe, which sets rules for where and how the card may be used. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F34": {
     "name": "Application Primary Account Number (PAN) Sequence Number",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A number that tells apart cards issued with the same card number, such as a replacement card.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F36": {
     "name": "Transaction Currency Exponent",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "How many digits of the transaction amount come after the decimal point, e.g. 2 for euro cents.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F50": {
     "name": "Issuer URL",
     "format": "ans",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The internet address of the issuer's server.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F53": {
     "name": "International Bank Account Number (IBAN)",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The International Bank Account Number (IBAN, ISO 13616) of the account behind the card.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F54": {
     "name": "Bank Identifier Code (BIC)",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Bank Identifier Code (BIC, ISO 9362) of the bank holding the account.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F55": {
     "name": "Issuer Country Code (alpha2 format)",
     "format": "a",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The country of the card's issuer, as a two-letter ISO 3166 code.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F56": {
     "name": "Issuer Country Code (alpha3 format)",
     "format": "a",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The country of the card's issuer, as a three-letter ISO 3166 code.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "5F57": {
     "name": "Account Type",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The type of account the transaction uses, such as savings, cheque or credit.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "61": {
     "name": "Application Template",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A Template holding one directory entry: the Data Objects that describe one application on the card.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "6F": {
     "name": "File Control Information (FCI) Template",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Template a card returns to a SELECT command, holding the File Control Information about what was selected.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "70": {
     "name": "READ RECORD Response Message Template",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Template a card returns to a READ RECORD command, holding the Data Objects stored in that record.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "71": {
     "name": "Issuer Script Template 1",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A Template from the issuer holding script commands for the card, to run before the final GENERATE AC.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "72": {
     "name": "Issuer Script Template 2",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A Template from the issuer holding script commands for the card, to run after the final GENERATE AC.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "73": {
     "name": "Directory Discretionary Template",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A Template holding issuer-defined data in a directory entry.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "77": {
     "name": "Response Message Template Format 2",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A response Template whose value holds tagged Data Objects, each with its own tag and length.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "80": {
     "name": "Response Message Template Format 1",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A response whose value runs its data elements together with no tags or lengths (e.g. AIP then AFL for GET PROCESSING OPTIONS), so they are not decoded one by one here.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "81": {
     "name": "Amount, Authorised (Binary)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The amount authorised for the transaction, as a binary number.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "82": {
     "name": "Application Interchange Profile",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Application Interchange Profile: which functions the card supports in this application, such as offline data authentication and cardholder verification.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "83": {
     "name": "Command Template",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A Template holding the data field of a command.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "84": {
     "name": "Dedicated File (DF) Name",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The name of the file or application that was selected; for a payment application, its AID.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "86": {
     "name": "Issuer Script Command",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "One command the issuer sends for the card to run, inside an issuer script.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "87": {
     "name": "Application Priority Indicator",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The priority of an application among those on the card, and whether the cardholder must confirm choosing it.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "88": {
     "name": "Short File Identifier (SFI)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Short File Identifier: the number of a file on the card that READ RECORD can read.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "89": {
     "name": "Authorisation Code",
     "format": "ans",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The code the authorisation authority returns for an approved transaction.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "8A": {
     "name": "Authorisation Response Code",
     "format": "an",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A two-character code giving the transaction's outcome: from the issuer's response when it went online, or set by the terminal for an offline decision.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary; EMV Book 4 v4.4 (EMVCo), Annex A6 Authorisation Response Codes"
   },
   "8C": {
     "name": "Card Risk Management Data Object List 1 (CDOL1)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "CDOL1: the list of tags and lengths of the terminal data the card wants with the first GENERATE AC command.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "8D": {
     "name": "Card Risk Management Data Object List 2 (CDOL2)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "CDOL2: the list of tags and lengths of the terminal data the card wants with the second GENERATE AC command.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "8E": {
     "name": "Cardholder Verification Method (CVM) List",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The CVM List: the ways the card allows the cardholder to be verified (PIN, signature, no CVM), in order, each with the condition under which it applies.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "8F": {
     "name": "Certification Authority Public Key Index",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "Which Certification Authority public key the terminal must use, together with the AID's RID, to check the card's certificates during offline data authentication.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "90": {
     "name": "Issuer Public Key Certificate",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The issuer's public key, certified by a Certification Authority, used in offline data authentication.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "91": {
     "name": "Issuer Authentication Data",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "Data from the issuer that the card uses to check the issuer's response was genuine (online issuer authentication).",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "92": {
     "name": "Issuer Public Key Remainder",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The part of the issuer's public key that does not fit in its certificate.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "93": {
     "name": "Signed Static Application Data",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The issuer's signature over the card's static data (the records marked for offline data authentication), which the terminal checks in Static Data Authentication (SDA).",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "94": {
     "name": "Application File Locator (AFL)",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Application File Locator: which files and records on the card the terminal must read, four bytes per file.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "95": {
     "name": "Terminal Verification Results",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Terminal Verification Results: the terminal's record of every check that failed or needs attention during the transaction.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "97": {
     "name": "Transaction Certificate Data Object List (TDOL)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "TDOL: the list of tags and lengths of the data used to build the Transaction Certificate hash.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "98": {
     "name": "Transaction Certificate (TC) Hash Value",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The hash of the data listed by the TDOL, sent to the card in GENERATE AC.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "99": {
     "name": "Transaction Personal Identification Number (PIN) Data",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The PIN data the cardholder entered, for online PIN verification.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9A": {
     "name": "Transaction Date",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The local date of the transaction, as YYMMDD.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9B": {
     "name": "Transaction Status Information",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Transaction Status Information: which processing steps the terminal performed.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9C": {
     "name": "Transaction Type",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The type of transaction, e.g. 00 purchase, 01 cash or 20 refund, as the first two digits of the ISO 8583 processing code.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9D": {
     "name": "Directory Definition File (DDF) Name",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The name of the directory file associated with a directory on the card.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F01": {
     "name": "Acquirer Identifier",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The number that identifies the acquirer, the merchant's bank, within the payment scheme.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F02": {
     "name": "Amount, Authorised (Numeric)",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The amount authorised for the transaction, in the transaction currency's smallest unit.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F03": {
     "name": "Amount, Other (Numeric)",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A second amount in the transaction, such as cashback.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F04": {
     "name": "Amount, Other (Binary)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A second amount in the transaction, such as cashback, as a binary number.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F05": {
     "name": "Application Discretionary Data",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "Data the issuer or payment scheme defines for the application.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F06": {
     "name": "Application Identifier (AID) - terminal",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Application Identifier (AID) as the terminal knows it.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F07": {
     "name": "Application Usage Control",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Application Usage Control: the issuer's limits on where (domestic or international) and for which services the card may be used.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F08": {
     "name": "Application Version Number (card)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The version number of the application on the card, set by the payment scheme.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F09": {
     "name": "Application Version Number (terminal)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The version number of the application in the terminal, set by the payment scheme.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F0B": {
     "name": "Cardholder Name Extended",
     "format": "ans",
     "sensitive": true,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The cardholder's full name when it is longer than Cardholder Name allows. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F0C": {
     "name": "Issuer Identification Number Extended (IINE)",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The longer form of the Issuer Identification Number, for card numbers with an 8-digit issuer prefix.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F0D": {
     "name": "Issuer Action Code - Default",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Issuer Action Code - Default: the TVR bits for which the issuer wants a decline if the terminal cannot go online.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F0E": {
     "name": "Issuer Action Code - Denial",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Issuer Action Code - Denial: the TVR bits for which the issuer wants a decline without going online.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F0F": {
     "name": "Issuer Action Code - Online",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Issuer Action Code - Online: the TVR bits for which the issuer wants the transaction sent online.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F10": {
     "name": "Issuer Application Data",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Issuer Application Data: issuer-defined data the card sends to the issuer in an online transaction, often holding its own verification results.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F11": {
     "name": "Issuer Code Table Index",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "Which ISO 8859 character table to use when showing the Application Preferred Name.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F12": {
     "name": "Application Preferred Name",
     "format": "ans",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The application's name in the issuer's preferred wording, to show the cardholder.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F13": {
     "name": "Last Online Application Transaction Counter (ATC) Register",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The value of the Application Transaction Counter at the last transaction that went online.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F14": {
     "name": "Lower Consecutive Offline Limit",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The issuer's preferred limit on consecutive offline transactions in a terminal that can go online; going past it is recorded in the Terminal Verification Results.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary; EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results"
   },
   "9F15": {
     "name": "Merchant Category Code",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Merchant Category Code: the merchant's type of business, under ISO 18245.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F16": {
     "name": "Merchant Identifier",
     "format": "ans",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The number that identifies the merchant, together with the Acquirer Identifier.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F17": {
     "name": "Personal Identification Number (PIN) Try Counter",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "How many PIN tries the card has left.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F18": {
     "name": "Issuer Script Identifier",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The identifier of an issuer script.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F19": {
     "name": "Token Requestor ID",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The identifier of the token requestor, for a payment token.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F1A": {
     "name": "Terminal Country Code",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The country of the terminal, as an ISO 3166 numeric country code.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F1B": {
     "name": "Terminal Floor Limit",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The terminal's floor limit for this application; a transaction above it is recorded in the Terminal Verification Results, and the action codes then decide whether it goes online.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary; EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results; 10.7 Terminal Action Analysis"
   },
   "9F1C": {
     "name": "Terminal Identification",
     "format": "an",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The identifier of the terminal at the merchant's site.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F1D": {
     "name": "Terminal Risk Management Data",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "Data the terminal passes to the card for the card's own risk management.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F1E": {
     "name": "Interface Device (IFD) Serial Number",
     "format": "an",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The terminal's serial number, set by its manufacturer.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F1F": {
     "name": "Track 1 Discretionary Data",
     "format": "ans",
     "sensitive": true,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The discretionary part of the card's Track 1 data. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F20": {
     "name": "Track 2 Discretionary Data",
     "format": "cn",
     "sensitive": true,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The discretionary part of the card's Track 2 data. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F21": {
     "name": "Transaction Time",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The local time of the transaction, as HHMMSS.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F22": {
     "name": "Certification Authority Public Key Index (terminal)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "Which Certification Authority public key the terminal holds for this transaction.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F23": {
     "name": "Upper Consecutive Offline Limit",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The issuer's preferred limit on consecutive offline transactions in a terminal that cannot go online; going past it is recorded in the Terminal Verification Results.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary; EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results"
   },
   "9F24": {
     "name": "Payment Account Reference (PAR)",
     "format": "an",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Payment Account Reference: a reference that links a card number and its payment tokens to the same account, without being a card number itself.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F25": {
     "name": "Last 4 Digits of PAN",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The last four digits of the card number.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F26": {
     "name": "Application Cryptogram",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Application Cryptogram the card returns to GENERATE AC, which the issuer checks to confirm the card and the transaction data are genuine.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F27": {
     "name": "Cryptogram Information Data",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Cryptogram Information Data: which type of cryptogram the card returned (approve offline, go online or decline) and whether advice is needed.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F2D": {
     "name": "Integrated Circuit Card (ICC) PIN Encipherment Public Key Certificate",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The card's PIN encipherment public key, certified by the issuer, used to encrypt an offline PIN.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F2E": {
     "name": "Integrated Circuit Card (ICC) PIN Encipherment Public Key Exponent",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The exponent of the card's PIN encipherment public key.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F2F": {
     "name": "Integrated Circuit Card (ICC) PIN Encipherment Public Key Remainder",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The part of the card's PIN encipherment public key that does not fit in its certificate.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F32": {
     "name": "Issuer Public Key Exponent",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The exponent of the issuer's public key.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F33": {
     "name": "Terminal Capabilities",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Terminal Capabilities: which ways of reading the card, verifying the cardholder and checking the card the terminal supports.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary; EMV Book 4 v4.4 (EMVCo), Annex A2 Terminal Capabilities"
   },
   "9F34": {
     "name": "Cardholder Verification Method (CVM) Results",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The CVM Results: the outcome of the last Cardholder Verification Method the terminal performed.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F35": {
     "name": "Terminal Type",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Terminal Type: whether the terminal is attended, whether it can go online and who operates it.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary; EMV Book 4 v4.4 (EMVCo), Annex A1 Terminal Type"
   },
   "9F36": {
     "name": "Application Transaction Counter (ATC)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Application Transaction Counter: a counter the card increases with each transaction.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F37": {
     "name": "Unpredictable Number",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Unpredictable Number: a random value from the terminal that makes each cryptogram unique.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F38": {
     "name": "Processing Options Data Object List (PDOL)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "PDOL: the list of tags and lengths of the terminal data the card wants in GET PROCESSING OPTIONS.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F39": {
     "name": "Point-of-Service (POS) Entry Mode",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "How the card was read, e.g. chip or contactless, as the first two digits of the ISO 8583 POS entry mode.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F3A": {
     "name": "Amount, Reference Currency",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The amount authorised, converted to the reference currency.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F3B": {
     "name": "Application Reference Currency",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "Up to four currencies the card can use as reference currencies when the transaction currency is not the card's own.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F3C": {
     "name": "Transaction Reference Currency Code",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The reference currency the terminal uses when the transaction currency is not the card's own.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F3D": {
     "name": "Transaction Reference Currency Exponent",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "How many digits of an amount in the transaction reference currency come after the decimal point.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F40": {
     "name": "Additional Terminal Capabilities",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The Additional Terminal Capabilities: which transaction types and input and output devices the terminal supports.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary; EMV Book 4 v4.4 (EMVCo), Annex A3 Additional Terminal Capabilities"
   },
   "9F41": {
     "name": "Transaction Sequence Counter",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A counter the terminal increases with each transaction.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F42": {
     "name": "Application Currency Code",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The currency of the card's account, as an ISO 4217 numeric currency code.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F43": {
     "name": "Application Reference Currency Exponent",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "How many digits of an amount in the application reference currency come after the decimal point.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F44": {
     "name": "Application Currency Exponent",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "How many digits of an amount in the account's currency come after the decimal point.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F45": {
     "name": "Data Authentication Code",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A code the issuer set, recovered by the terminal during Static Data Authentication (SDA).",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F46": {
     "name": "Integrated Circuit Card (ICC) Public Key Certificate",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The card's public key, certified by the issuer, used in Dynamic and Combined Data Authentication (DDA, CDA).",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F47": {
     "name": "Integrated Circuit Card (ICC) Public Key Exponent",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The exponent of the card's public key.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F48": {
     "name": "Integrated Circuit Card (ICC) Public Key Remainder",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The part of the card's public key that does not fit in its certificate.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F49": {
     "name": "Dynamic Data Authentication Data Object List (DDOL)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "DDOL: the list of tags and lengths of the terminal data the card wants in INTERNAL AUTHENTICATE.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F4A": {
     "name": "Static Data Authentication Tag List",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The tags whose values are also covered by the card's offline authentication signature.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F4B": {
     "name": "Signed Dynamic Application Data",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The card's signature over transaction-specific data, which the terminal checks in DDA or CDA.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F4C": {
     "name": "ICC Dynamic Number",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A number the card generates fresh for each transaction, included in its signed dynamic data.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F4D": {
     "name": "Log Entry",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "Where the card keeps its transaction log: the log file's SFI and how many records it holds.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F4E": {
     "name": "Merchant Name and Location",
     "format": "ans",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The merchant's name and location.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F4F": {
     "name": "Log Format",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "The tags and lengths of the data in each record of the card's transaction log.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "9F5A": {
     "name": "Application Program Identifier (Program ID)",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Contactless Book C-3 Kernel 3 Specification (EMVCo), Annex A Data Elements"
+    "source": "EMV Contactless Book C-3 Kernel 3 Specification (EMVCo), Annex A Data Elements",
+    "note": "Identifies the program the card belongs to, so a reader can apply program-specific settings such as its contactless limits.",
+    "note_source": "EMV Contactless Book C-3 Kernel 3 Specification (EMVCo), Annex A Data Elements"
   },
   "9F6A": {
     "name": "Unpredictable Number (Numeric)",
     "format": "n",
     "sensitive": false,
-    "source": "EMV Contactless Book C-2 Kernel 2 Specification (EMVCo), Annex A Data Dictionary"
+    "source": "EMV Contactless Book C-2 Kernel 2 Specification (EMVCo), Annex A Data Dictionary",
+    "note": "The terminal's random number in numeric form, used in contactless magnetic-stripe mode.",
+    "note_source": "EMV Contactless Book C-2 Kernel 2 Specification (EMVCo), Annex A Data Dictionary"
   },
   "9F6B": {
     "name": "Track 2 Data",
     "format": "b",
     "sensitive": true,
-    "source": "EMV Contactless Book C-2 Kernel 2 Specification (EMVCo), Annex A Data Dictionary"
+    "source": "EMV Contactless Book C-2 Kernel 2 Specification (EMVCo), Annex A Data Dictionary",
+    "note": "The card's Track 2 data in contactless magnetic-stripe mode: the card number, a D separator, the expiration date, the service code and discretionary data. It is cardholder data, so its value is masked here.",
+    "note_source": "EMV Contactless Book C-2 Kernel 2 Specification (EMVCo), Annex A Data Dictionary"
   },
   "A5": {
     "name": "File Control Information (FCI) Proprietary Template",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A Template inside the File Control Information holding data EMV defines for the selected file or application.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   },
   "BF0C": {
     "name": "File Control Information (FCI) Issuer Discretionary Data",
     "format": "var.",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "note": "A Template inside the File Control Information holding data the issuer defines.",
+    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
   }
 }

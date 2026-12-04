@@ -23,6 +23,14 @@ def test_exactly_the_sensitive_tags_are_marked_sensitive():
 
 
 @pytest.mark.parametrize("tag", sorted(TAG_DICTIONARY))
+def test_every_entry_has_a_note_with_a_public_source(tag):
+    entry = TAG_DICTIONARY[tag]
+
+    assert entry.note.strip()
+    assert entry.note_source.strip()
+
+
+@pytest.mark.parametrize("tag", sorted(TAG_DICTIONARY))
 def test_every_entry_has_a_name_and_an_emv_format(tag):
     entry = TAG_DICTIONARY[tag]
 

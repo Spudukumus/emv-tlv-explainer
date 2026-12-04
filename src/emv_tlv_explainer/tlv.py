@@ -191,8 +191,3 @@ def _decode_with_headers(
         if flag:
             return objects, flag
     return objects, None
-
-
-def count_data_objects(tree: list[DataObject]) -> int:
-    """Count every Data Object in the tree, including those nested in Templates."""
-    return sum(1 + count_data_objects(data_object.children) for data_object in tree)
