@@ -1,4 +1,4 @@
-"""Decode BER-TLV TLV Data into a Decode Tree."""
+"""Decode BER-TLV TLV Data, or a Card Response, into a Decode Tree."""
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -29,6 +29,7 @@ class FlagCode(StrEnum):
     TRUNCATED_TAG = "truncated-tag"
     TRUNCATED_LENGTH = "truncated-length"
     BAD_LONG_FORM_LENGTH = "bad-long-form-length"
+    STATUS_WORD_NOT_9000 = "status-word-not-9000"
 
 
 @dataclass
@@ -41,6 +42,12 @@ class Flag:
 class Decoded:
     tree: list[DataObject]
     flags: list[Flag]
+    status_word: str | None = None
+
+
+# EMV Book 3 6.3.5: a Card Response ends in a two-byte Status Word, 9000 on success.
+STATUS_WORD_BYTES = 2
+SUCCESS_STATUS_WORD = "9000"
 
 
 def decode(data: bytes) -> Decoded:
@@ -53,6 +60,21 @@ def decode(data: bytes) -> Decoded:
     objects, flag = _decode_with_headers(data, 0)
     tree = [data_object for _, data_object in objects]
     return Decoded(tree=tree, flags=[flag] if flag else [])
+
+
+def decode_card_response(data: bytes) -> Decoded:
+    """Split a Card Response's trailing Status Word off and decode the TLV Data
+    before it, which may be empty.
+
+    A Status Word other than 9000 raises a Flag at SW1's byte offset. The caller
+    guarantees at least the two Status Word bytes.
+    """
+    tlv_data = data[:-STATUS_WORD_BYTES]
+    decoded = decode(tlv_data)
+    decoded.status_word = data[-STATUS_WORD_BYTES:].hex().upper()
+    if decoded.status_word != SUCCESS_STATUS_WORD:
+        decoded.flags.append(Flag(FlagCode.STATUS_WORD_NOT_9000, len(tlv_data)))
+    return decoded
 
 
 def _decode_with_headers(

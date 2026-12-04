@@ -29,7 +29,7 @@ Valid hex that fails TLV decoding; it still yields a partial Decode Tree with a 
 _Avoid_: Invalid input, bad data
 
 **Rejected Input**:
-A submission that cannot be decoded at all (empty, non-hex, an odd number of hex digits, or more than 4 KiB of decoded bytes); it gets a 422 and no Decode Tree.
+A submission that cannot be decoded at all (empty, non-hex, an odd number of hex digits, more than 4 KiB of decoded bytes, or a Card Response shorter than its 2-byte Status Word); it gets a 422 and no Decode Tree.
 _Avoid_: Invalid input, error input
 
 ## Structure
@@ -78,8 +78,12 @@ The parser's plain-English account of a masked Decode Tree, assembled from Notes
 _Avoid_: Summary, interpretation, analysis
 
 **Note**:
-A curated piece of plain-English text written for one tag, Interpretation value or Flag, from which Explanations are assembled. Every Note records a public source for the facts it states.
+A curated piece of plain-English text written for one tag, Interpretation value, Flag or Status Word, from which Explanations are assembled. Every Note records a public source for the facts it states.
 _Avoid_: Description, comment, blurb
+
+**Status Word List**:
+The curated, source-attributed list of a Note per Status Word, shipped in the repo next to the Tag Dictionary, keyed by an exact value (e.g. `6A82`) or a pattern in which `x` stands for any hex digit (e.g. `6Cxx`); a Status Word not in it is shown without a Note, never guessed.
+_Avoid_: Status codes, SW table, error list
 
 **Flag Catalogue**:
 The curated list of every Flag code the parser can raise, each with its Note and source, shipped in the repo next to the Tag Dictionary.

@@ -4,11 +4,20 @@ from typing import Literal
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, field_validator, model_validator
 
 from emv_tlv_explainer.flag_catalogue import FLAG_CATALOGUE
+from emv_tlv_explainer.status_word_list import StatusWordEntry, look_up_status_word
 from emv_tlv_explainer.tag_dictionary import TAG_DICTIONARY
-from emv_tlv_explainer.tlv import DataObject, Flag, count_data_objects, decode
+from emv_tlv_explainer.tlv import (
+    STATUS_WORD_BYTES,
+    DataObject,
+    Decoded,
+    Flag,
+    count_data_objects,
+    decode,
+    decode_card_response,
+)
 
 app = FastAPI()
 
@@ -32,7 +41,7 @@ MAX_BYTES = 4096
 
 class ExplainRequest(BaseModel):
     hex: str
-    kind: Literal["tlv"]
+    kind: Literal["tlv", "response"]
 
     @field_validator("hex")
     @classmethod
@@ -48,6 +57,12 @@ class ExplainRequest(BaseModel):
             raise ValueError(f"hex decodes to more than {MAX_BYTES} bytes")
         return digits
 
+    @model_validator(mode="after")
+    def a_card_response_must_hold_a_status_word(self) -> "ExplainRequest":
+        if self.kind == "response" and len(self.hex) // 2 < STATUS_WORD_BYTES:
+            raise ValueError("a Card Response is shorter than its 2-byte Status Word")
+        return self
+
 
 @app.get("/health")
 def health():
@@ -59,14 +74,47 @@ def explain(request: ExplainRequest):
     data = bytes.fromhex(request.hex)
     metadata = {"input_bytes": len(data), "kind": request.kind}
     log.info("explain %s", metadata, extra=metadata)
-    decoded = decode(data)
+    if request.kind == "response":
+        decoded = decode_card_response(data)
+    else:
+        decoded = decode(data)
     total = count_data_objects(decoded.tree)
-    noun = "Data Object" if total == 1 else "Data Objects"
+    if decoded.status_word is None:
+        return {
+            "summary": f"TLV Data with {total} {data_object_noun(total)}.",
+            **decode_tree_and_flags(decoded),
+            "status_word": None,
+        }
+    entry = look_up_status_word(decoded.status_word)
     return {
-        "summary": f"TLV Data with {total} {noun}.",
+        "summary": card_response_summary(total, decoded.status_word, entry),
+        **decode_tree_and_flags(decoded),
+        "status_word": {
+            "value": decoded.status_word,
+            "meaning": entry and entry.note,
+            "source": entry and entry.source,
+        },
+    }
+
+
+def decode_tree_and_flags(decoded: Decoded) -> dict:
+    return {
         "decode_tree": [decode_tree_node(data_object) for data_object in decoded.tree],
         "flags": [flag_item(flag) for flag in decoded.flags],
     }
+
+
+def data_object_noun(total: int) -> str:
+    return "Data Object" if total == 1 else "Data Objects"
+
+
+def card_response_summary(
+    total: int, status_word: str, entry: StatusWordEntry | None
+) -> str:
+    counted = f"Card Response with {total} {data_object_noun(total)}"
+    if entry is None:
+        return f"{counted} and an unrecognised Status Word {status_word}."
+    return f"{counted} and Status Word {status_word}: {entry.note}"
 
 
 def flag_item(flag: Flag) -> dict:

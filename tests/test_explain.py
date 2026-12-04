@@ -66,6 +66,7 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
             }
         ],
         "flags": [],
+        "status_word": None,
     }
 
 
@@ -93,12 +94,11 @@ def test_a_tag_not_in_the_tag_dictionary_is_a_proprietary_tag():
     "body",
     [
         {"hex": "9F07021234"},
-        {"hex": "9F07021234", "kind": "response"},
         {"hex": "9F07021234", "kind": "auto"},
     ],
-    ids=["missing", "response-not-yet-supported", "unknown"],
+    ids=["missing", "unknown"],
 )
-def test_explain_rejects_a_kind_other_than_tlv(body):
+def test_explain_rejects_a_missing_or_unknown_kind(body):
     response = client.post("/explain", json=body)
 
     assert response.status_code == 422
@@ -301,3 +301,93 @@ def test_malformed_input_never_leaks_the_undecoded_bytes():
     assert response.status_code == 200
     assert response.json()["decode_tree"][0]["value"] == ""
     assert "4761739001010119" not in response.text
+
+
+EMV_STATUS_BYTES = "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+
+
+def test_a_card_response_splits_off_the_status_word_and_explains_it():
+    # A GET PROCESSING OPTIONS response: AIP 1980 and AFL 08010100, then 9000.
+    response = client.post(
+        "/explain", json={"hex": "770A82021980940408010100" "9000", "kind": "response"}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status_word"] == {
+        "value": "9000",
+        "meaning": "Process completed: the command succeeded.",
+        "source": EMV_STATUS_BYTES,
+    }
+    [template] = body["decode_tree"]
+    assert template["tag"] == "77"
+    assert [child["tag"] for child in template["children"]] == ["82", "94"]
+    assert template["value"] == "82021980940408010100"
+    assert body["flags"] == []
+
+
+def test_a_bare_error_status_word_returns_an_empty_tree_its_meaning_and_a_flag():
+    response = client.post("/explain", json={"hex": "6A82", "kind": "response"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["decode_tree"] == []
+    assert body["status_word"] == {
+        "value": "6A82",
+        "meaning": "File or application not found.",
+        "source": EMV_STATUS_BYTES,
+    }
+    assert body["flags"] == [
+        {
+            "code": "status-word-not-9000",
+            "severity": "warning",
+            "offset": 0,
+            "note": FLAG_CATALOGUE["status-word-not-9000"].note,
+        }
+    ]
+
+
+def test_a_card_response_shorter_than_a_status_word_is_rejected_input():
+    response = client.post("/explain", json={"hex": "90", "kind": "response"})
+
+    assert response.status_code == 422
+    assert "decode_tree" not in response.json()
+
+
+def test_an_unrecognised_status_word_is_shown_without_a_guessed_meaning():
+    response = client.post(
+        "/explain", json={"hex": "9F07021234" "6F01", "kind": "response"}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status_word"] == {"value": "6F01", "meaning": None, "source": None}
+    assert [(f["code"], f["offset"]) for f in body["flags"]] == [
+        ("status-word-not-9000", 5)
+    ]
+
+
+@pytest.mark.parametrize(
+    ("hex_", "summary"),
+    [
+        (
+            ("770A82021980940408010100" "9000"),
+            ("Card Response with 3 Data Objects and Status Word 9000: "
+            "Process completed: the command succeeded."),
+        ),
+        (
+            "6A82",
+            ("Card Response with 0 Data Objects and Status Word 6A82: "
+            "File or application not found."),
+        ),
+        (
+            ("9F07021234" "6F01"),
+            "Card Response with 1 Data Object and an unrecognised Status Word 6F01.",
+        ),
+    ],
+    ids=["success", "bare-error", "unrecognised"],
+)
+def test_a_card_response_summary_names_the_status_word_and_its_meaning(hex_, summary):
+    response = client.post("/explain", json={"hex": hex_, "kind": "response"})
+
+    assert response.json()["summary"] == summary
