@@ -1,0 +1,22 @@
+{
+  "length-overruns-data": {
+    "severity": "error",
+    "note": "This Data Object's length says more value bytes follow than the data holds, so the data was probably cut short or the length byte is wrong. Decoding stops here, because nothing after it can be trusted to line up.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex B Rules for BER-TLV Data Objects"
+  },
+  "truncated-tag": {
+    "severity": "error",
+    "note": "The data ends partway through a tag. A first tag byte ending in 1F, or a later tag byte with its top bit set, means another tag byte must follow, and none does. The data was probably cut short.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex B1 Coding of the Tag Field of BER-TLV Data Objects"
+  },
+  "truncated-length": {
+    "severity": "error",
+    "note": "The data ends before this Data Object's length is complete: either no length byte follows the tag, or a long-form length (81 or 82) promises more length bytes than remain. The data was probably cut short.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex B2 Coding of the Length Field of BER-TLV Data Objects"
+  },
+  "bad-long-form-length": {
+    "severity": "error",
+    "note": "This length byte uses a form EMV does not allow. EMV lengths are one byte, or 81 or 82 followed by one or two length bytes. 80 (the BER indefinite form) and 83 or above are not valid in EMV data, so the length can't be read and decoding stops.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex B2 Coding of the Length Field of BER-TLV Data Objects"
+  }
+}

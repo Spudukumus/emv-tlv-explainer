@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from emv_tlv_explainer.app import TAG_DICTIONARY, app
+from emv_tlv_explainer.flag_catalogue import FLAG_CATALOGUE
 
 client = TestClient(app)
 
@@ -64,6 +65,7 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
                 ],
             }
         ],
+        "flags": [],
     }
 
 
@@ -254,3 +256,48 @@ def test_no_digit_sequence_of_cardholder_data_reaches_the_response_or_logs(
     for sequence in digit_sequences(value):
         assert sequence not in response.text
         assert sequence not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("hex_", "code", "offset"),
+    [
+        (("5003414243" "9F07051234"), "length-overruns-data", 7),
+        (("5003414243" "9F"), "truncated-tag", 5),
+        (("5003414243" "9F07"), "truncated-length", 7),
+        (("5003414243" "9F07801234"), "bad-long-form-length", 7),
+    ],
+    ids=["overrun", "truncated-tag", "truncated-length", "bad-long-form-length"],
+)
+def test_malformed_input_returns_200_a_partial_decode_tree_and_a_flag(
+    hex_, code, offset
+):
+    response = client.post("/explain", json={"hex": hex_, "kind": "tlv"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [node["tag"] for node in body["decode_tree"]] == ["50"]
+    assert body["flags"] == [
+        {
+            "code": code,
+            "severity": "error",
+            "offset": offset,
+            "note": FLAG_CATALOGUE[code].note,
+        }
+    ]
+
+
+def test_well_formed_input_has_no_flags():
+    response = client.post("/explain", json={"hex": "9F07021234", "kind": "tlv"})
+
+    assert response.json()["flags"] == []
+
+
+def test_malformed_input_never_leaks_the_undecoded_bytes():
+    # The PAN's length overruns its Template, so its raw bytes never decode.
+    response = client.post(
+        "/explain", json={"hex": "700A5A104761739001010119", "kind": "tlv"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["decode_tree"][0]["value"] == ""
+    assert "4761739001010119" not in response.text
