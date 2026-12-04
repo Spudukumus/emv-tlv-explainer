@@ -6,8 +6,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
 
+from emv_tlv_explainer.flag_catalogue import FLAG_CATALOGUE
 from emv_tlv_explainer.tag_dictionary import TAG_DICTIONARY
-from emv_tlv_explainer.tlv import DataObject, count_data_objects, decode
+from emv_tlv_explainer.tlv import DataObject, Flag, count_data_objects, decode
 
 app = FastAPI()
 
@@ -58,12 +59,23 @@ def explain(request: ExplainRequest):
     data = bytes.fromhex(request.hex)
     metadata = {"input_bytes": len(data), "kind": request.kind}
     log.info("explain %s", metadata, extra=metadata)
-    tree = decode(data)
-    total = count_data_objects(tree)
+    decoded = decode(data)
+    total = count_data_objects(decoded.tree)
     noun = "Data Object" if total == 1 else "Data Objects"
     return {
         "summary": f"TLV Data with {total} {noun}.",
-        "decode_tree": [decode_tree_node(data_object) for data_object in tree],
+        "decode_tree": [decode_tree_node(data_object) for data_object in decoded.tree],
+        "flags": [flag_item(flag) for flag in decoded.flags],
+    }
+
+
+def flag_item(flag: Flag) -> dict:
+    entry = FLAG_CATALOGUE[flag.code]
+    return {
+        "code": flag.code,
+        "severity": entry.severity,
+        "offset": flag.offset,
+        "note": entry.note,
     }
 
 

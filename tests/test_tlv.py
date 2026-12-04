@@ -1,8 +1,10 @@
-from emv_tlv_explainer.tlv import DataObject, decode
+import pytest
+
+from emv_tlv_explainer.tlv import DataObject, Flag, decode
 
 
 def test_decodes_a_single_primitive_data_object():
-    tree = decode(bytes.fromhex("4F07A0000000031010"))
+    tree = decode(bytes.fromhex("4F07A0000000031010")).tree
 
     assert tree == [
         DataObject(tag="4F", length=7, value="A0000000031010", children=[])
@@ -10,7 +12,7 @@ def test_decodes_a_single_primitive_data_object():
 
 
 def test_decodes_consecutive_data_objects_with_multi_byte_tags():
-    tree = decode(bytes.fromhex("5003414243" "9F07021234"))
+    tree = decode(bytes.fromhex("5003414243" "9F07021234")).tree
 
     assert tree == [
         DataObject(tag="50", length=3, value="414243", children=[]),
@@ -22,7 +24,7 @@ def test_decodes_long_form_lengths():
     value_200 = "AB" * 200
     value_300 = "CD" * 300
 
-    tree = decode(bytes.fromhex("DF0181C8" + value_200 + "DF0282012C" + value_300))
+    tree = decode(bytes.fromhex("DF0181C8" + value_200 + "DF0282012C" + value_300)).tree
 
     assert tree == [
         DataObject(tag="DF01", length=200, value=value_200, children=[]),
@@ -31,7 +33,7 @@ def test_decodes_long_form_lengths():
 
 
 def test_decodes_templates_recursively():
-    tree = decode(bytes.fromhex("700C" "5003414243" "A505" "9F07021234"))
+    tree = decode(bytes.fromhex("700C" "5003414243" "A505" "9F07021234")).tree
 
     assert tree == [
         DataObject(
@@ -54,13 +56,13 @@ def test_decodes_templates_recursively():
 
 
 def test_decodes_a_three_byte_tag():
-    tree = decode(bytes.fromhex("DF810102ABCD"))
+    tree = decode(bytes.fromhex("DF810102ABCD")).tree
 
     assert tree == [DataObject(tag="DF8101", length=2, value="ABCD", children=[])]
 
 
 def test_masks_a_sensitive_tag_without_being_asked():
-    tree = decode(bytes.fromhex("5A084761739001010119"))
+    tree = decode(bytes.fromhex("5A084761739001010119")).tree
 
     assert tree == [
         DataObject(
@@ -70,8 +72,69 @@ def test_masks_a_sensitive_tag_without_being_asked():
 
 
 def test_masks_a_proprietary_tag_hiding_a_luhn_valid_digit_run():
-    tree = decode(bytes.fromhex("DF010AAB4761739001010119FF"))
+    tree = decode(bytes.fromhex("DF010AAB4761739001010119FF")).tree
 
     assert tree == [
         DataObject(tag="DF01", length=10, value="X" * 20, children=[], masked=True)
     ]
+
+
+def test_a_length_overrunning_the_data_stops_decoding_with_a_flag():
+    # 9F07 claims 5 value bytes; only 2 follow. Its length byte is at offset 7.
+    decoded = decode(bytes.fromhex("5003414243" "9F07051234"))
+
+    assert decoded.tree == [APPLICATION_LABEL]
+    assert decoded.flags == [Flag(code="length-overruns-data", offset=7)]
+
+
+def test_a_failure_inside_a_template_stops_all_decoding_and_hides_undecoded_bytes():
+    # 5A claims 16 value bytes inside a 10-byte Template; its length byte is at
+    # offset 3. The 9F07 after the Template is past the failure, so not decoded.
+    decoded = decode(bytes.fromhex("700A" "5A10" "4761739001010119" "9F07021234"))
+
+    assert decoded.tree == [
+        DataObject(tag="70", length=10, value="", children=[])
+    ]
+    assert decoded.flags == [Flag(code="length-overruns-data", offset=3)]
+
+
+# The well-formed Data Object (50 03 414243) each Malformed Input starts with.
+APPLICATION_LABEL = DataObject(tag="50", length=3, value="414243", children=[])
+
+
+@pytest.mark.parametrize(
+    "hex_",
+    [("5003414243" "9F"), ("5003414243" "DF81")],
+    ids=["second-byte-missing", "third-byte-missing"],
+)
+def test_a_truncated_tag_stops_decoding_with_a_flag_at_the_tag(hex_):
+    decoded = decode(bytes.fromhex(hex_))
+
+    assert decoded.tree == [APPLICATION_LABEL]
+    assert decoded.flags == [Flag(code="truncated-tag", offset=5)]
+
+
+@pytest.mark.parametrize(
+    "hex_",
+    [("5003414243" "9F07"), ("5003414243" "9F078201")],
+    ids=["no-length-byte", "long-form-bytes-missing"],
+)
+def test_a_truncated_length_stops_decoding_with_a_flag_at_the_length(hex_):
+    decoded = decode(bytes.fromhex(hex_))
+
+    assert decoded.tree == [APPLICATION_LABEL]
+    assert decoded.flags == [Flag(code="truncated-length", offset=7)]
+
+
+@pytest.mark.parametrize(
+    "hex_",
+    [("5003414243" "9F0780" "1234"), ("5003414243" "9F0783000002" "1234")],
+    ids=["indefinite-form", "three-subsequent-length-bytes"],
+)
+def test_a_bad_long_form_length_stops_decoding_with_a_flag_at_the_length(hex_):
+    # EMV Book 3 Annex B allows at most 2 subsequent length bytes, and no
+    # indefinite form.
+    decoded = decode(bytes.fromhex(hex_))
+
+    assert decoded.tree == [APPLICATION_LABEL]
+    assert decoded.flags == [Flag(code="bad-long-form-length", offset=7)]

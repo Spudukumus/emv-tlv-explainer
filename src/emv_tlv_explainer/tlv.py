@@ -1,5 +1,6 @@
 """Decode BER-TLV TLV Data into a Decode Tree."""
 from dataclasses import dataclass
+from enum import StrEnum
 
 from emv_tlv_explainer.masking import is_sensitive, mask
 
@@ -8,6 +9,8 @@ CONSTRUCTED = 0x20  # first tag byte: the value holds further Data Objects
 TAG_NUMBER_FOLLOWS = 0x1F  # first tag byte: more tag bytes follow
 MORE_TAG_BYTES = 0x80  # subsequent tag byte: another tag byte follows
 LONG_FORM_LENGTH = 0x80  # first length byte: the low bits count the length bytes
+# EMV Book 3 Annex B: a length field is at most 3 bytes (81 xx or 82 xx xx).
+MAX_SUBSEQUENT_LENGTH_BYTES = 2
 
 
 @dataclass
@@ -19,43 +22,94 @@ class DataObject:
     masked: bool = False
 
 
-def decode(data: bytes) -> list[DataObject]:
-    """Decode TLV Data, masking every Sensitive Tag's value."""
-    return [data_object for _, data_object in _decode_with_headers(data)]
+class FlagCode(StrEnum):
+    """Every Flag code the parser can raise; each has a Flag Catalogue entry."""
+
+    LENGTH_OVERRUNS_DATA = "length-overruns-data"
+    TRUNCATED_TAG = "truncated-tag"
+    TRUNCATED_LENGTH = "truncated-length"
+    BAD_LONG_FORM_LENGTH = "bad-long-form-length"
 
 
-def _decode_with_headers(data: bytes) -> list[tuple[str, DataObject]]:
-    """Decode each Data Object along with the hex of its tag and length bytes."""
+@dataclass
+class Flag:
+    code: FlagCode
+    offset: int
+
+
+@dataclass
+class Decoded:
+    tree: list[DataObject]
+    flags: list[Flag]
+
+
+def decode(data: bytes) -> Decoded:
+    """Decode TLV Data, masking every Sensitive Tag's value.
+
+    Malformed Input stops decoding at the failing tag or length field: the tree
+    holds every Data Object decoded before it, and a Flag gives that field's
+    byte offset.
+    """
+    objects, flag = _decode_with_headers(data, 0)
+    tree = [data_object for _, data_object in objects]
+    return Decoded(tree=tree, flags=[flag] if flag else [])
+
+
+def _decode_with_headers(
+    data: bytes, base: int
+) -> tuple[list[tuple[str, DataObject]], Flag | None]:
+    """Decode each Data Object along with the hex of its tag and length bytes.
+
+    `base` is the offset of `data` within the whole input, so Flags carry
+    absolute byte offsets.
+    """
     objects = []
     i = 0
     while i < len(data):
         start = i
         i += 1
         if data[start] & TAG_NUMBER_FOLLOWS == TAG_NUMBER_FOLLOWS:
-            while data[i] & MORE_TAG_BYTES:
+            while i < len(data) and data[i] & MORE_TAG_BYTES:
                 i += 1
+            if i >= len(data):
+                return objects, Flag(FlagCode.TRUNCATED_TAG, base + start)
             i += 1
         tag = data[start:i]
+        length_offset = i
+        if i >= len(data):
+            return objects, Flag(FlagCode.TRUNCATED_LENGTH, base + length_offset)
         length = data[i]
         i += 1
         if length & LONG_FORM_LENGTH:
             length_bytes = length & ~LONG_FORM_LENGTH
+            if not 1 <= length_bytes <= MAX_SUBSEQUENT_LENGTH_BYTES:
+                flag = Flag(FlagCode.BAD_LONG_FORM_LENGTH, base + length_offset)
+                return objects, flag
+            if i + length_bytes > len(data):
+                return objects, Flag(FlagCode.TRUNCATED_LENGTH, base + length_offset)
             length = int.from_bytes(data[i : i + length_bytes])
             i += length_bytes
+        if i + length > len(data):
+            return objects, Flag(FlagCode.LENGTH_OVERRUNS_DATA, base + length_offset)
         header = data[start:i].hex().upper()
         value = data[i : i + length]
+        value_offset = i
         i += length
         tag_hex = tag.hex().upper()
         if tag[0] & CONSTRUCTED:
-            children_with_headers = _decode_with_headers(value)
+            children_with_headers, flag = _decode_with_headers(
+                value, base + value_offset
+            )
             children = [child for _, child in children_with_headers]
-            # A Template's value shows its children's masked values, never raw ones.
+            # A Template's value shows its children's masked values, never raw
+            # ones, and never bytes that failed to decode.
             value_hex = "".join(
                 child_header + child.value
                 for child_header, child in children_with_headers
             )
             masked = False
         else:
+            flag = None
             children = []
             value_hex = value.hex().upper()
             masked = is_sensitive(tag_hex, value_hex)
@@ -73,7 +127,9 @@ def _decode_with_headers(data: bytes) -> list[tuple[str, DataObject]]:
                 ),
             )
         )
-    return objects
+        if flag:
+            return objects, flag
+    return objects, None
 
 
 def count_data_objects(tree: list[DataObject]) -> int:
