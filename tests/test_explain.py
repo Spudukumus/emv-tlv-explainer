@@ -1,7 +1,10 @@
+import logging
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
-from emv_tlv_explainer.app import app
+from emv_tlv_explainer.app import TAG_DICTIONARY, app
 
 client = TestClient(app)
 
@@ -20,7 +23,8 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
             {
                 "tag": "70",
                 "length": 11,
-                "value": "5F20034142439F07021234",
+                "value": "5F2003XXXXXX9F07021234",
+                "masked": False,
                 "proprietary": False,
                 "entry": {
                     "name": "READ RECORD Response Message Template",
@@ -32,7 +36,8 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
                     {
                         "tag": "5F20",
                         "length": 3,
-                        "value": "414243",
+                        "value": "XXXXXX",
+                        "masked": True,
                         "proprietary": False,
                         "entry": {
                             "name": "Cardholder Name",
@@ -46,6 +51,7 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
                         "tag": "9F07",
                         "length": 2,
                         "value": "1234",
+                        "masked": False,
                         "proprietary": False,
                         "entry": {
                             "name": "Application Usage Control",
@@ -148,3 +154,103 @@ def test_a_422_never_echoes_the_submitted_hex(body):
 
     assert response.status_code == 422
     assert "4111111111111111" not in response.text
+
+
+def test_a_sensitive_tag_is_masked_keeping_its_byte_length():
+    response = client.post(
+        "/explain", json={"hex": "5A084761739001010119", "kind": "tlv"}
+    )
+
+    node = response.json()["decode_tree"][0]
+    assert node["tag"] == "5A"
+    assert node["length"] == 8
+    assert node["value"] == "XXXXXXXXXXXXXXXX"
+    assert node["masked"] is True
+    assert "4761739001010119" not in response.text
+
+
+def test_a_proprietary_tag_hiding_a_luhn_valid_pan_is_masked():
+    # The PAN sits between other bytes, as an issuer might pack it.
+    response = client.post(
+        "/explain", json={"hex": "BF0C0DDF010AAB4761739001010119FF", "kind": "tlv"}
+    )
+
+    template = response.json()["decode_tree"][0]
+    node = template["children"][0]
+    assert (node["tag"], node["proprietary"]) == ("DF01", True)
+    assert node["value"] == "X" * 20
+    assert node["masked"] is True
+    assert template["value"] == "DF010A" + "X" * 20
+    assert "4761739001010119" not in response.text
+
+
+def test_explain_logs_the_input_length_and_kind_but_not_the_input(caplog):
+    caplog.set_level(logging.DEBUG)
+
+    client.post("/explain", json={"hex": "5A084761739001010119", "kind": "tlv"})
+
+    explain_logs = [r for r in caplog.records if r.name == "emv_tlv_explainer"]
+    assert [(r.input_bytes, r.kind) for r in explain_logs] == [(10, "tlv")]
+    assert "5A084761739001010119" not in caplog.text
+
+
+def ascii_hex(text: str) -> str:
+    return text.encode("ascii").hex().upper()
+
+
+# Synthetic cardholder data (a public test PAN), one value per Sensitive Tag.
+SYNTHETIC_VALUES = {
+    "5A": "4761739001010119",
+    "56": ascii_hex("B4761739001010119^TEST/CARDHOLDER^2512201100000"),
+    "57": "4761739001010119D25122011000000000000F",
+    "5F20": ascii_hex("TEST/CARDHOLDER"),
+    "5F24": "251231",
+    "5F25": "220101",
+    "5F30": "0201",
+    "9F0B": ascii_hex("TEST/CARDHOLDER EXTENDED NAME"),
+    "9F1F": ascii_hex("20110000098765"),
+    "9F20": "201100000987654F",
+    "9F6B": "4761739001010119D25122011000000000000F",
+}
+HIDDEN_IN_A_PROPRIETARY_TAG = ("DF01", "AB4761739001010119FF")
+
+
+def digit_sequences(value: str) -> set[str]:
+    """Every 4-digit window of the value, as hex and as decoded ASCII text."""
+    text = bytes.fromhex(value).decode("ascii", errors="replace")
+    windows = set()
+    for form in (value, text):
+        for run in re.findall(r"[0-9]{4,}", form):
+            windows |= {run[i : i + 4] for i in range(len(run) - 3)}
+    return windows
+
+
+def encode_data_object(tag: str, value: str) -> str:
+    return f"{tag}{len(value) // 2:02X}{value}"
+
+
+def test_the_synthetic_values_cover_every_sensitive_tag():
+    sensitive = {tag for tag, entry in TAG_DICTIONARY.items() if entry.sensitive}
+
+    assert set(SYNTHETIC_VALUES) == sensitive
+
+
+@pytest.mark.parametrize(
+    ("tag", "value"),
+    [*SYNTHETIC_VALUES.items(), HIDDEN_IN_A_PROPRIETARY_TAG],
+)
+def test_no_digit_sequence_of_cardholder_data_reaches_the_response_or_logs(
+    tag, value, caplog
+):
+    caplog.set_level(logging.DEBUG)
+    record = encode_data_object("70", encode_data_object(tag, value))
+
+    response = client.post("/explain", json={"hex": record, "kind": "tlv"})
+
+    assert response.status_code == 200
+    node = response.json()["decode_tree"][0]["children"][0]
+    assert (node["tag"], node["masked"]) == (tag, True)
+    assert node["value"] == "X" * len(value)
+    for sequence in digit_sequences(value):
+        assert sequence not in response.text
+        assert sequence not in caplog.text
