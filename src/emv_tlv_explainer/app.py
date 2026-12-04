@@ -136,5 +136,6 @@ def decode_tree_node(data_object: DataObject) -> dict:
         "masked": data_object.masked,
         "proprietary": entry is None,
         "entry": entry,
+        "interpretation": data_object.interpretation,
         "children": [decode_tree_node(child) for child in data_object.children],
     }
