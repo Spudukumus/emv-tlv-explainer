@@ -1,9 +1,11 @@
 import logging
+import sys
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, field_validator, model_validator
 
 from emv_tlv_explainer import explanation
@@ -22,6 +24,12 @@ app = FastAPI()
 
 # Metadata only: the input is never logged, masked or not (ADR-0001).
 log = logging.getLogger("emv_tlv_explainer")
+# uvicorn configures only its own loggers, and Container Apps collects only
+# stdout and stderr, so this logger needs its own stdout handler.
+_handler = logging.StreamHandler(sys.stdout)
+_handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s %(message)s"))
+log.addHandler(_handler)
+log.setLevel(logging.INFO)
 
 
 @app.exception_handler(RequestValidationError)
@@ -63,6 +71,14 @@ class ExplainRequest(BaseModel):
         return self
 
 
+PAGE_HTML = (Path(__file__).parent / "page.html").read_text(encoding="utf-8")
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def html_page():
+    return PAGE_HTML
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -71,12 +87,16 @@ def health():
 @app.post("/explain")
 def explain(request: ExplainRequest):
     data = bytes.fromhex(request.hex)
-    metadata = {"input_bytes": len(data), "kind": request.kind}
-    log.info("explain %s", metadata, extra=metadata)
     if request.kind == "response":
         decoded = decode_card_response(data)
     else:
         decoded = decode(data)
+    metadata = {
+        "input_bytes": len(data),
+        "kind": request.kind,
+        "flags": [flag.code for flag in decoded.flags],
+    }
+    log.info("explain %s", metadata, extra=metadata)
     decode_tree = [decode_tree_node(data_object) for data_object in decoded.tree]
     flags = [flag_item(flag) for flag in decoded.flags]
     status_word = status_word_item(decoded.status_word)
