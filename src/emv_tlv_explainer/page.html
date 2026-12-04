@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMV TLV Explainer</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #1b1b1b;
+    --muted: #555555;
+    --border: #c4c4c4;
+    --panel: #f5f5f5;
+    --accent: #0b5cad;
+    --accent-fg: #ffffff;
+    --error: #a4161a;
+    --warning: #8a5300;
+    --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161616;
+      --fg: #ececec;
+      --muted: #b0b0b0;
+      --border: #4a4a4a;
+      --panel: #222222;
+      --accent: #7cb8f2;
+      --accent-fg: #0d0d0d;
+      --error: #ff8a8a;
+      --warning: #f0b45a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: 1.75rem; margin: 0 0 0.25rem; }
+  h2 { font-size: 1.25rem; margin: 2rem 0 0.75rem; }
+  h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+  p.lede { color: var(--muted); margin-top: 0; }
+  code, textarea, .mono { font-family: var(--mono); }
+  label { display: block; font-weight: 600; margin: 1rem 0 0.35rem; }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0 0; }
+  textarea, select {
+    width: 100%;
+    font-size: 1rem;
+    padding: 0.6rem;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+  }
+  textarea { min-height: 7rem; resize: vertical; word-break: break-all; }
+  select { width: auto; min-width: 16rem; }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 0.35rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent);
+  }
+  button[type="submit"] {
+    margin-top: 1.25rem;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 600;
+  }
+  button.example { background: transparent; color: var(--accent); margin: 0 0.5rem 0.5rem 0; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  fieldset { border: 0; padding: 0; margin: 1.5rem 0 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 0.5rem; }
+  .error { color: var(--error); font-weight: 600; }
+  .panel { background: var(--panel); border-radius: 0.35rem; padding: 0.75rem 1rem; }
+  .severity { font-weight: 600; }
+  .severity-error { color: var(--error); }
+  .severity-warning { color: var(--warning); }
+  .source { color: var(--muted); font-size: 0.85rem; }
+  ul.tree, ul.tree ul { list-style: none; padding-left: 1.25rem; margin: 0; }
+  ul.tree { padding-left: 0; }
+  ul.tree li { margin: 0.4rem 0; }
+  ul.tree ul { border-left: 2px solid var(--border); margin-left: 0.4rem; }
+  .value { word-break: break-all; }
+  .meanings { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+  [hidden] { display: none !important; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>EMV TLV Explainer</h1>
+  <p class="lede">Paste EMV chip-card data as hex to see its Decode Tree and a plain-English Explanation.
+    Use synthetic test data only. Cardholder data is masked in every result.</p>
+
+  <form id="explain-form" novalidate>
+    <label for="hex">Hex</label>
+    <textarea id="hex" name="hex" spellcheck="false" autocomplete="off" required
+      aria-describedby="hex-hint"></textarea>
+    <p id="hex-hint" class="hint">Hex digits only; spaces and line breaks are ignored. Up to 4 KiB.</p>
+
+    <label for="kind">Kind</label>
+    <select id="kind" name="kind">
+      <option value="tlv">TLV Data (Data Objects only)</option>
+      <option value="response">Card Response (ends in a 2-byte Status Word)</option>
+    </select>
+
+    <div>
+      <button id="submit" type="submit">Explain</button>
+    </div>
+
+    <fieldset>
+      <legend>Or load a synthetic example</legend>
+      <div id="example-buttons"></div>
+    </fieldset>
+  </form>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <p id="summary" class="visually-hidden" aria-live="polite"></p>
+
+  <section id="results" aria-labelledby="results-heading" hidden>
+    <h2 id="results-heading">Explanation</h2>
+    <div id="explanation"></div>
+
+    <h2>Decode Tree</h2>
+    <div id="decode-tree"></div>
+  </section>
+</main>
+
+<script type="application/json" id="examples">
+[
+  {"label": "READ RECORD with a Cardholder Name", "kind": "tlv", "hex": "700B5F20034142439F07021234"},
+  {"label": "A test PAN, masked", "kind": "tlv", "hex": "5A084761739001010119"},
+  {"label": "GET PROCESSING OPTIONS response", "kind": "response", "hex": "770A820219809404080101009000"},
+  {"label": "Declined GENERATE AC response", "kind": "response", "hex": "77159F270100950504000000005F2A0209789F360200019000"},
+  {"label": "File not found (6A82)", "kind": "response", "hex": "6A82"},
+  {"label": "Malformed: length overruns the data", "kind": "tlv", "hex": "5F2005414243", "malformed": true}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var form = document.getElementById("explain-form");
+  var hexInput = document.getElementById("hex");
+  var kindInput = document.getElementById("kind");
+  var submitButton = document.getElementById("submit");
+  var errorBox = document.getElementById("error");
+  var results = document.getElementById("results");
+  var summaryLive = document.getElementById("summary");
+  var explanationBox = document.getElementById("explanation");
+  var treeBox = document.getElementById("decode-tree");
+  var examples = JSON.parse(document.getElementById("examples").textContent);
+
+  // Every value from the service is set as text, never parsed as HTML.
+  function element(tag, attributes, children) {
+    var node = document.createElement(tag);
+    Object.keys(attributes || {}).forEach(function (name) {
+      if (name === "text") node.textContent = attributes.text;
+      else node.setAttribute(name, attributes[name]);
+    });
+    (children || []).forEach(function (child) {
+      if (child) node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+    });
+    return node;
+  }
+
+  function textList(items, className) {
+    return element("ul", className ? {"class": className} : {}, items.map(function (item) {
+      return element("li", {text: item});
+    }));
+  }
+
+  examples.forEach(function (example) {
+    var button = element("button", {type: "button", "class": "example", text: example.label});
+    button.addEventListener("click", function () {
+      hexInput.value = example.hex;
+      kindInput.value = example.kind;
+      form.requestSubmit();
+    });
+    document.getElementById("example-buttons").appendChild(button);
+  });
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+  }
+
+  function renderExplanation(body) {
+    var explanation = body.explanation;
+    var parts = [element("p", {text: explanation.summary})];
+
+    if (body.status_word) {
+      var statusWord = body.status_word;
+      parts.push(element("h3", {text: "Status Word"}));
+      parts.push(element("p", {"class": "panel"}, [
+        element("code", {text: statusWord.value}), ": ",
+        statusWord.meaning || "Not in our Status Word List, so no meaning is given.",
+        statusWord.source ? element("span", {"class": "source", text: " Source: " + statusWord.source}) : null
+      ]));
+    }
+
+    if (body.flags.length) {
+      var severityByCode = {};
+      body.flags.forEach(function (flag) { severityByCode[flag.code] = flag.severity; });
+      parts.push(element("h3", {text: "Flags"}));
+      parts.push(element("ul", {}, explanation.flags.map(function (flag) {
+        var severity = severityByCode[flag.code] || "";
+        return element("li", {}, [
+          element("span", {"class": "severity severity-" + severity, text: severity}), " ",
+          element("code", {text: flag.code}), ": ", flag.note
+        ]);
+      })));
+    }
+
+    if (explanation.data_objects.length) {
+      parts.push(element("h3", {text: "Data Objects"}));
+      parts.push(element("ul", {}, explanation.data_objects.map(function (item) {
+        var heading = [element("code", {text: item.tag}), " ", element("strong", {text: item.name || "Proprietary Tag"})];
+        var children = heading.concat([item.note ? ": " + item.note : null]);
+        if (item.meanings.length) children.push(textList(item.meanings, "meanings"));
+        return element("li", {}, children);
+      })));
+    }
+
+    explanationBox.replaceChildren.apply(explanationBox, parts);
+  }
+
+  function treeNode(node) {
+    var name = node.proprietary ? "Proprietary Tag (not in the Tag Dictionary)" : node.entry.name;
+    var heading = [
+      element("code", {text: node.tag}), " ",
+      element("strong", {text: name}),
+      " (" + node.length + (node.length === 1 ? " byte" : " bytes") + ")"
+    ];
+    var value = element("div", {"class": "value"}, [
+      "Value: ", element("code", {text: node.value}),
+      node.masked ? " (masked: cardholder data)" : null
+    ]);
+    var children = heading.concat([value]);
+    if (node.interpretation) children.push(textList(node.interpretation.meanings, "meanings"));
+    if (node.children.length) children.push(element("ul", {}, node.children.map(treeNode)));
+    return element("li", {}, children);
+  }
+
+  function renderTree(tree) {
+    if (!tree.length) {
+      treeBox.replaceChildren(element("p", {text: "No Data Objects."}));
+      return;
+    }
+    treeBox.replaceChildren(element("ul", {"class": "tree"}, tree.map(treeNode)));
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    errorBox.hidden = true;
+    summaryLive.textContent = "";
+    submitButton.disabled = true;
+    submitButton.textContent = "Explaining…";
+
+    fetch("/explain", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({hex: hexInput.value, kind: kindInput.value})
+    }).then(function (response) {
+      return response.json().then(function (body) {
+        if (response.ok) {
+          renderExplanation(body);
+          renderTree(body.decode_tree);
+          results.hidden = false;
+          summaryLive.textContent = "Explained. " + body.explanation.summary;
+        } else if (response.status === 422) {
+          results.hidden = true;
+          var messages = (body.detail || []).map(function (d) {
+            return d.msg.replace(/^Value error, /, "");
+          });
+          showError("This input can't be decoded: " + (messages.join("; ") || "it was rejected") + ".");
+        } else {
+          results.hidden = true;
+          showError("The service answered " + response.status + ". Try again.");
+        }
+      });
+    }).catch(function () {
+      results.hidden = true;
+      showError("The service could not be reached. Try again.");
+    }).finally(function () {
+      submitButton.disabled = false;
+      submitButton.textContent = "Explain";
+    });
+  });
+})();
+</script>
+</body>
+</html>

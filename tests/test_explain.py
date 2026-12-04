@@ -210,6 +210,16 @@ def test_explain_logs_the_input_length_and_kind_but_not_the_input(caplog):
     assert "5A084761739001010119" not in caplog.text
 
 
+def test_explain_logs_the_flag_codes(caplog):
+    caplog.set_level(logging.DEBUG)
+
+    client.post("/explain", json={"hex": "6A82", "kind": "response"})
+
+    explain_logs = [r for r in caplog.records if r.name == "emv_tlv_explainer"]
+    assert [r.flags for r in explain_logs] == [["status-word-not-9000"]]
+    assert "status-word-not-9000" in explain_logs[0].getMessage()
+
+
 def ascii_hex(text: str) -> str:
     return text.encode("ascii").hex().upper()
 

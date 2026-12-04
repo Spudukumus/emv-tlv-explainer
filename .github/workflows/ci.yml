@@ -60,3 +60,17 @@ jobs:
           echo "App did not answer /health within 30s"
           docker logs app
           exit 1
+
+      - name: Check the page is served
+        run: curl -fsS http://localhost:8000/ | grep -q '<title>EMV TLV Explainer</title>'
+
+      - name: Check /explain logs one metadata line and none of the input
+        run: |
+          curl -fsS -X POST http://localhost:8000/explain \
+            -H 'Content-Type: application/json' \
+            -d '{"hex": "5A084761739001010119", "kind": "tlv"}' > /dev/null
+          sleep 1
+          docker logs app > app.log 2>&1
+          cat app.log
+          test "$(grep -c "input_bytes" app.log)" -eq 1
+          ! grep -q "4761739001010119" app.log
