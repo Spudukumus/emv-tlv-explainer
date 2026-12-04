@@ -18,3 +18,6 @@ def load_tag_dictionary() -> dict[str, TagEntry]:
         files("emv_tlv_explainer").joinpath("tag_dictionary.json").read_text("utf-8")
     )
     return {tag: TagEntry(**entry) for tag, entry in raw.items()}
+
+
+TAG_DICTIONARY = load_tag_dictionary()

@@ -1,3 +1,4 @@
+import logging
 from typing import Literal
 
 from fastapi import FastAPI, Request
@@ -5,12 +6,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
 
-from emv_tlv_explainer.tag_dictionary import load_tag_dictionary
+from emv_tlv_explainer.tag_dictionary import TAG_DICTIONARY
 from emv_tlv_explainer.tlv import DataObject, count_data_objects, decode
 
 app = FastAPI()
 
-TAG_DICTIONARY = load_tag_dictionary()
+# Metadata only: the input is never logged, masked or not (ADR-0001).
+log = logging.getLogger("emv_tlv_explainer")
 
 
 @app.exception_handler(RequestValidationError)
@@ -53,7 +55,10 @@ def health():
 
 @app.post("/explain")
 def explain(request: ExplainRequest):
-    tree = decode(bytes.fromhex(request.hex))
+    data = bytes.fromhex(request.hex)
+    metadata = {"input_bytes": len(data), "kind": request.kind}
+    log.info("explain %s", metadata, extra=metadata)
+    tree = decode(data)
     total = count_data_objects(tree)
     noun = "Data Object" if total == 1 else "Data Objects"
     return {
@@ -68,6 +73,7 @@ def decode_tree_node(data_object: DataObject) -> dict:
         "tag": data_object.tag,
         "length": data_object.length,
         "value": data_object.value,
+        "masked": data_object.masked,
         "proprietary": entry is None,
         "entry": entry,
         "children": [decode_tree_node(child) for child in data_object.children],
