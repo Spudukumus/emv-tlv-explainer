@@ -1,0 +1,54 @@
+{
+  "9000": {
+    "note": "Process completed: the command succeeded.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "61xx": {
+    "note": "Process completed, and SW2 more bytes are waiting: fetch them with GET RESPONSE.",
+    "source": "EMV Book 1 v4.4 (EMVCo), 9.3.1 Transportation of C-APDUs and R-APDUs by T=0"
+  },
+  "6283": {
+    "note": "Selected file invalidated: the application is blocked.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "6300": {
+    "note": "Authentication failed.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "63Cx": {
+    "note": "Authentication failed, and SW2's low digit is a counter; after a VERIFY it is the number of PIN tries left.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "6983": {
+    "note": "Authentication method blocked: the PIN try limit was reached.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "6984": {
+    "note": "Referenced data invalidated.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "6985": {
+    "note": "Conditions of use not satisfied: the card refused the command in its current state.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "6A81": {
+    "note": "Function not supported.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "6A82": {
+    "note": "File or application not found.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "6A83": {
+    "note": "Record not found.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "6A88": {
+    "note": "Referenced data (data objects) not found.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "6Cxx": {
+    "note": "Wrong length Le: send the command again with Le set to SW2 (the exact number of bytes available).",
+    "source": "EMV Book 1 v4.4 (EMVCo), 9.3.1 Transportation of C-APDUs and R-APDUs by T=0"
+  }
+}

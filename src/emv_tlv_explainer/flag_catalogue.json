@@ -18,5 +18,10 @@
     "severity": "error",
     "note": "This length byte uses a form EMV does not allow. EMV lengths are one byte, or 81 or 82 followed by one or two length bytes. 80 (the BER indefinite form) and 83 or above are not valid in EMV data, so the length can't be read and decoding stops.",
     "source": "EMV Book 3 v4.4 (EMVCo), Annex B2 Coding of the Length Field of BER-TLV Data Objects"
+  },
+  "status-word-not-9000": {
+    "severity": "warning",
+    "note": "The card did not answer 9000, so the command did not simply succeed. The Status Word's meaning says what happened: some values only report a warning or ask for the command to be sent again, others mean the command failed and any data it was meant to return is missing.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
   }
 }
