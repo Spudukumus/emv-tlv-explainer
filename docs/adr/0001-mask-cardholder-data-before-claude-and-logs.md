@@ -1,3 +1,7 @@
+---
+status: accepted, amended by ADR-0009 (no AI model at runtime, so Masking now protects responses and logs; see ADR-0008)
+---
+
 # Mask cardholder data before Claude and logs
 
 The project uses public and synthetic data only, but nothing stops a user pasting real card data. We mask every Sensitive Tag's value in the Decode Tree (keeping its length and format) before it is sent to Claude or written to any log, rather than relying on a disclaimer alone or rejecting the input outright, so real cardholder data never leaves the parser while the structure can still be explained.
