@@ -68,7 +68,7 @@ A tag whose value is cardholder data, marked `sensitive: true` in the Tag Dictio
 _Avoid_: PII tag, secret tag
 
 **Masking**:
-Replacing a Sensitive Tag's value in the Decode Tree with a placeholder that keeps its length and format (digits shown as `X`, node marked `masked: true`) before the Decode Tree leaves the parser, so responses and logs only ever carry masked values.
+Replacing a Sensitive Tag's value in the Decode Tree with a placeholder of the same byte length (every hex character shown as `X`, node marked `masked: true`) before the Decode Tree leaves the parser, so responses and logs only ever carry masked values.
 _Avoid_: Redaction, scrubbing, sanitising
 
 ## Output
