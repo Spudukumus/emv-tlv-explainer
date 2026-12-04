@@ -23,5 +23,55 @@
     "severity": "warning",
     "note": "The card did not answer 9000, so the command did not simply succeed. The Status Word's meaning says what happened: some values only report a warning or ask for the command to be sent again, others mean the command failed and any data it was meant to return is missing.",
     "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+  },
+  "value-length-wrong-for-format": {
+    "severity": "warning",
+    "note": "This Data Object's value is not the length its format fixes, so its bits or codes can't be read reliably and it is shown without an Interpretation.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+  },
+  "offline-data-authentication-not-performed": {
+    "severity": "info",
+    "note": "The terminal did not check offline that the card's data is genuine, so the card was not authenticated offline. The terminal's and the issuer's action codes decide what happens to the transaction next.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results; 10.7 Terminal Action Analysis"
+  },
+  "offline-data-authentication-failed": {
+    "severity": "warning",
+    "note": "The terminal tried to prove the card's data is genuine with SDA, DDA or CDA, and the check failed, so the card's data was not shown to be genuine. The terminal's and the issuer's action codes decide what happens to the transaction next.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results; 10.7 Terminal Action Analysis"
+  },
+  "card-on-exception-file": {
+    "severity": "warning",
+    "note": "The card appears on the terminal's exception file. The terminal's and the issuer's action codes decide what happens to the transaction next.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results; 10.7 Terminal Action Analysis"
+  },
+  "application-expired": {
+    "severity": "warning",
+    "note": "The card's application has passed its expiration date. The terminal's and the issuer's action codes decide what happens to the transaction next.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results; 10.7 Terminal Action Analysis"
+  },
+  "cardholder-verification-failed": {
+    "severity": "warning",
+    "note": "Cardholder verification did not succeed: no Cardholder Verification Method (CVM) the card's CVM List allowed was performed successfully, for example after a wrong PIN. The terminal's and the issuer's action codes decide what happens to the transaction next.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results; 10.5 Cardholder Verification; 10.7 Terminal Action Analysis"
+  },
+  "pin-try-limit-exceeded": {
+    "severity": "warning",
+    "note": "The card's PIN tries are used up, so the card no longer verifies an offline PIN.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results; 10.5 Cardholder Verification"
+  },
+  "issuer-authentication-failed": {
+    "severity": "warning",
+    "note": "The terminal could not confirm that the issuer's response was genuine: the card rejected the Issuer Authentication Data.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results; 10.9 Online Processing"
+  },
+  "cryptogram-aac-declined": {
+    "severity": "warning",
+    "note": "The card returned an AAC (Application Authentication Cryptogram), which means it declined the transaction. The Reason in this Cryptogram Information Data may say why.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.5.5.4 GENERATE AC Data Field Returned in the Response Message"
+  },
+  "cvm-failed": {
+    "severity": "warning",
+    "note": "The Cardholder Verification Method (CVM) shown in these CVM Results failed, for example a wrong PIN. The CV Rule in the card's CVM List says whether the terminal then tries the next CVM or cardholder verification fails as a whole.",
+    "source": "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; EMV Book 3 v4.4 (EMVCo), Annex C3 Cardholder Verification Rule Format"
   }
 }

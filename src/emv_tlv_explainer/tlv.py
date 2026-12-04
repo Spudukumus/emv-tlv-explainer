@@ -2,6 +2,11 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
+from emv_tlv_explainer.interpretations import (
+    Interpretation,
+    format_length,
+    interpret,
+)
 from emv_tlv_explainer.masking import is_sensitive, mask
 
 # BER-TLV bit masks (ISO/IEC 8825-1, as used by EMV Book 3 Annex B).
@@ -20,6 +25,7 @@ class DataObject:
     value: str
     children: list["DataObject"]
     masked: bool = False
+    interpretation: Interpretation | None = None
 
 
 class FlagCode(StrEnum):
@@ -30,6 +36,18 @@ class FlagCode(StrEnum):
     TRUNCATED_LENGTH = "truncated-length"
     BAD_LONG_FORM_LENGTH = "bad-long-form-length"
     STATUS_WORD_NOT_9000 = "status-word-not-9000"
+    VALUE_LENGTH_WRONG_FOR_FORMAT = "value-length-wrong-for-format"
+    OFFLINE_DATA_AUTHENTICATION_NOT_PERFORMED = (
+        "offline-data-authentication-not-performed"
+    )
+    OFFLINE_DATA_AUTHENTICATION_FAILED = "offline-data-authentication-failed"
+    CARD_ON_EXCEPTION_FILE = "card-on-exception-file"
+    APPLICATION_EXPIRED = "application-expired"
+    CARDHOLDER_VERIFICATION_FAILED = "cardholder-verification-failed"
+    PIN_TRY_LIMIT_EXCEEDED = "pin-try-limit-exceeded"
+    ISSUER_AUTHENTICATION_FAILED = "issuer-authentication-failed"
+    CRYPTOGRAM_AAC_DECLINED = "cryptogram-aac-declined"
+    CVM_FAILED = "cvm-failed"
 
 
 @dataclass
@@ -56,10 +74,16 @@ def decode(data: bytes) -> Decoded:
     Malformed Input stops decoding at the failing tag or length field: the tree
     holds every Data Object decoded before it, and a Flag gives that field's
     byte offset.
+
+    A Data Object whose value has the wrong length for its tag's format gets a
+    Flag at its length field and no Interpretation; decoding carries on.
     """
-    objects, flag = _decode_with_headers(data, 0)
+    flags = []
+    objects, flag = _decode_with_headers(data, 0, flags)
+    if flag:
+        flags.append(flag)
     tree = [data_object for _, data_object in objects]
-    return Decoded(tree=tree, flags=[flag] if flag else [])
+    return Decoded(tree=tree, flags=flags)
 
 
 def decode_card_response(data: bytes) -> Decoded:
@@ -78,12 +102,13 @@ def decode_card_response(data: bytes) -> Decoded:
 
 
 def _decode_with_headers(
-    data: bytes, base: int
+    data: bytes, base: int, flags: list[Flag]
 ) -> tuple[list[tuple[str, DataObject]], Flag | None]:
     """Decode each Data Object along with the hex of its tag and length bytes.
 
     `base` is the offset of `data` within the whole input, so Flags carry
-    absolute byte offsets.
+    absolute byte offsets. Flags that do not stop decoding are appended to
+    `flags`; the Flag that stops it is returned.
     """
     objects = []
     i = 0
@@ -120,7 +145,7 @@ def _decode_with_headers(
         tag_hex = tag.hex().upper()
         if tag[0] & CONSTRUCTED:
             children_with_headers, flag = _decode_with_headers(
-                value, base + value_offset
+                value, base + value_offset, flags
             )
             children = [child for _, child in children_with_headers]
             # A Template's value shows its children's masked values, never raw
@@ -130,6 +155,7 @@ def _decode_with_headers(
                 for child_header, child in children_with_headers
             )
             masked = False
+            interpretation = None
         else:
             flag = None
             children = []
@@ -137,6 +163,18 @@ def _decode_with_headers(
             masked = is_sensitive(tag_hex, value_hex)
             if masked:
                 value_hex = mask(value_hex)
+            interpretation = None
+            expected_length = format_length(tag_hex)
+            if expected_length is not None and length != expected_length:
+                flags.append(
+                    Flag(FlagCode.VALUE_LENGTH_WRONG_FOR_FORMAT, base + length_offset)
+                )
+            elif not masked:
+                interpretation, semantic_flags = interpret(tag_hex, value_hex)
+                flags.extend(
+                    Flag(FlagCode(code), base + value_offset + index)
+                    for code, index in semantic_flags
+                )
         objects.append(
             (
                 header,
@@ -146,6 +184,7 @@ def _decode_with_headers(
                     value=value_hex,
                     children=children,
                     masked=masked,
+                    interpretation=interpretation,
                 ),
             )
         )

@@ -1,0 +1,297 @@
+{
+  "95": {
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results",
+    "length": 5,
+    "no_bits_set": "No bits set: the terminal recorded no failed checks or exceptions.",
+    "bits": {
+      "1.8": {"note": "Offline data authentication was not performed.", "flag": "offline-data-authentication-not-performed"},
+      "1.7": {"note": "Static Data Authentication (SDA) failed.", "flag": "offline-data-authentication-failed"},
+      "1.6": {"note": "ICC data missing: data the terminal needed was not on the card."},
+      "1.5": {"note": "The card appears on the terminal's exception file.", "flag": "card-on-exception-file"},
+      "1.4": {"note": "Dynamic Data Authentication (DDA) failed.", "flag": "offline-data-authentication-failed"},
+      "1.3": {"note": "Combined DDA/Application Cryptogram Generation (CDA) failed.", "flag": "offline-data-authentication-failed"},
+      "1.2": {"note": "Static Data Authentication (SDA) was selected."},
+      "2.8": {"note": "The card and the terminal have different application versions."},
+      "2.7": {"note": "The application has expired.", "flag": "application-expired"},
+      "2.6": {"note": "The application is not yet effective."},
+      "2.5": {"note": "The requested service is not allowed for this card product."},
+      "2.4": {"note": "New card."},
+      "3.8": {"note": "Cardholder verification was not successful.", "flag": "cardholder-verification-failed"},
+      "3.7": {"note": "The card asked for a Cardholder Verification Method (CVM) the terminal does not recognise."},
+      "3.6": {"note": "The PIN Try Limit was exceeded.", "flag": "pin-try-limit-exceeded"},
+      "3.5": {"note": "PIN entry was required, but the PIN pad was missing or not working."},
+      "3.4": {"note": "PIN entry was required and the PIN pad was present, but no PIN was entered."},
+      "3.3": {"note": "An online PIN was entered."},
+      "4.8": {"note": "The transaction exceeds the floor limit."},
+      "4.7": {"note": "The lower consecutive offline limit was exceeded."},
+      "4.6": {"note": "The upper consecutive offline limit was exceeded."},
+      "4.5": {"note": "The transaction was selected at random for online processing."},
+      "4.4": {"note": "The merchant forced the transaction online."},
+      "5.8": {"note": "The default Transaction Certificate Data Object List (TDOL) was used."},
+      "5.7": {"note": "Issuer authentication failed.", "flag": "issuer-authentication-failed"},
+      "5.6": {"note": "Issuer script processing failed before the final GENERATE AC."},
+      "5.5": {"note": "Issuer script processing failed after the final GENERATE AC."}
+    }
+  },
+  "9B": {
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex C6 Transaction Status Information",
+    "length": 2,
+    "no_bits_set": "No bits set: no processing step is recorded as performed.",
+    "bits": {
+      "1.8": {"note": "Offline data authentication was performed."},
+      "1.7": {"note": "Cardholder verification was performed."},
+      "1.6": {"note": "Card risk management was performed."},
+      "1.5": {"note": "Issuer authentication was performed."},
+      "1.4": {"note": "Terminal risk management was performed."},
+      "1.3": {"note": "Issuer script processing was performed."}
+    }
+  },
+  "82": {
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex C1 Application Interchange Profile",
+    "length": 2,
+    "no_bits_set": "No bits set: the card supports none of the listed functions.",
+    "bits": {
+      "1.7": {"note": "SDA is supported."},
+      "1.6": {"note": "DDA is supported."},
+      "1.5": {"note": "Cardholder verification is supported."},
+      "1.4": {"note": "Terminal risk management is to be performed."},
+      "1.3": {"note": "Issuer authentication is supported."},
+      "1.1": {"note": "CDA is supported."}
+    }
+  },
+  "9F27": {
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.5.5.4 GENERATE AC Data Field Returned in the Response Message",
+    "length": 1,
+    "bit_groups": [
+      {
+        "name": "Cryptogram type",
+        "byte": 1,
+        "mask": "C0",
+        "values": {
+          "00": {"note": "AAC (Application Authentication Cryptogram): the card declined the transaction.", "flag": "cryptogram-aac-declined"},
+          "40": {"note": "TC (Transaction Certificate): the card approved the transaction."},
+          "80": {"note": "ARQC (Authorisation Request Cryptogram): the card asks to go online to the issuer for a decision."}
+        }
+      },
+      {
+        "name": "Advice",
+        "byte": 1,
+        "mask": "08",
+        "values": {
+          "00": {"note": "no advice required."},
+          "08": {"note": "advice required."}
+        }
+      },
+      {
+        "name": "Reason",
+        "byte": 1,
+        "mask": "07",
+        "values": {
+          "00": {"note": "no information given."},
+          "01": {"note": "Service not allowed."},
+          "02": {"note": "PIN Try Limit exceeded."},
+          "03": {"note": "Issuer authentication failed."}
+        }
+      }
+    ]
+  },
+  "9F34": {
+    "source": "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; EMV Book 3 v4.4 (EMVCo), Annex C3 Cardholder Verification Rule Format",
+    "length": 3,
+    "bit_groups": [
+      {
+        "name": "CVM performed",
+        "byte": 1,
+        "mask": "3F",
+        "values": {
+          "00": {
+            "note": "fail CVM processing."
+          },
+          "01": {
+            "note": "plaintext PIN verified by the card."
+          },
+          "02": {
+            "note": "enciphered PIN verified online."
+          },
+          "03": {
+            "note": "plaintext PIN verified by the card, and signature (paper)."
+          },
+          "04": {
+            "note": "enciphered PIN verified by the card."
+          },
+          "05": {
+            "note": "enciphered PIN verified by the card, and signature (paper)."
+          },
+          "1E": {
+            "note": "signature (paper)."
+          },
+          "1F": {
+            "note": "no CVM required."
+          },
+          "3F": {
+            "note": "no CVM performed."
+          }
+        }
+      },
+      {
+        "name": "If this CVM is unsuccessful",
+        "byte": 1,
+        "mask": "40",
+        "values": {
+          "00": {
+            "note": "fail cardholder verification."
+          },
+          "40": {
+            "note": "apply the next CV Rule."
+          }
+        }
+      },
+      {
+        "name": "Condition",
+        "byte": 2,
+        "mask": "FF",
+        "values": {
+          "00": {
+            "note": "always."
+          },
+          "01": {
+            "note": "if unattended cash."
+          },
+          "02": {
+            "note": "if not unattended cash, not manual cash and not purchase with cashback."
+          },
+          "03": {
+            "note": "if the terminal supports the CVM."
+          },
+          "04": {
+            "note": "if manual cash."
+          },
+          "05": {
+            "note": "if purchase with cashback."
+          },
+          "06": {
+            "note": "if the transaction is in the application currency and under X value."
+          },
+          "07": {
+            "note": "if the transaction is in the application currency and over X value."
+          },
+          "08": {
+            "note": "if the transaction is in the application currency and under Y value."
+          },
+          "09": {
+            "note": "if the transaction is in the application currency and over Y value."
+          }
+        }
+      },
+      {
+        "name": "Result",
+        "byte": 3,
+        "mask": "FF",
+        "values": {
+          "00": {
+            "note": "unknown, as for a signature checked after the transaction."
+          },
+          "01": {
+            "note": "failed.",
+            "flag": "cvm-failed"
+          },
+          "02": {
+            "note": "successful."
+          }
+        }
+      }
+    ]
+  },
+  "5F2A": {
+    "source": "ISO 4217 Codes for the representation of currencies",
+    "length": 2,
+    "codes": {
+      "0032": {"note": "Argentine Peso (ARS)"},
+      "0036": {"note": "Australian Dollar (AUD)"},
+      "0124": {"note": "Canadian Dollar (CAD)"},
+      "0152": {"note": "Chilean Peso (CLP)"},
+      "0156": {"note": "Yuan Renminbi (CNY)"},
+      "0170": {"note": "Colombian Peso (COP)"},
+      "0203": {"note": "Czech Koruna (CZK)"},
+      "0208": {"note": "Danish Krone (DKK)"},
+      "0344": {"note": "Hong Kong Dollar (HKD)"},
+      "0348": {"note": "Forint (HUF)"},
+      "0356": {"note": "Indian Rupee (INR)"},
+      "0360": {"note": "Rupiah (IDR)"},
+      "0376": {"note": "New Israeli Sheqel (ILS)"},
+      "0392": {"note": "Yen (JPY)"},
+      "0404": {"note": "Kenyan Shilling (KES)"},
+      "0410": {"note": "Won (KRW)"},
+      "0458": {"note": "Malaysian Ringgit (MYR)"},
+      "0484": {"note": "Mexican Peso (MXN)"},
+      "0554": {"note": "New Zealand Dollar (NZD)"},
+      "0566": {"note": "Naira (NGN)"},
+      "0578": {"note": "Norwegian Krone (NOK)"},
+      "0608": {"note": "Philippine Peso (PHP)"},
+      "0643": {"note": "Russian Ruble (RUB)"},
+      "0682": {"note": "Saudi Riyal (SAR)"},
+      "0702": {"note": "Singapore Dollar (SGD)"},
+      "0704": {"note": "Dong (VND)"},
+      "0710": {"note": "Rand (ZAR)"},
+      "0752": {"note": "Swedish Krona (SEK)"},
+      "0756": {"note": "Swiss Franc (CHF)"},
+      "0764": {"note": "Baht (THB)"},
+      "0784": {"note": "UAE Dirham (AED)"},
+      "0818": {"note": "Egyptian Pound (EGP)"},
+      "0826": {"note": "Pound Sterling (GBP)"},
+      "0840": {"note": "US Dollar (USD)"},
+      "0901": {"note": "New Taiwan Dollar (TWD)"},
+      "0946": {"note": "Romanian Leu (RON)"},
+      "0949": {"note": "Turkish Lira (TRY)"},
+      "0978": {"note": "Euro (EUR)"},
+      "0985": {"note": "Zloty (PLN)"},
+      "0986": {"note": "Brazilian Real (BRL)"}
+    }
+  },
+  "9F1A": {
+    "source": "ISO 3166-1 Codes for the representation of names of countries (numeric codes)",
+    "length": 2,
+    "codes": {
+      "0032": {"note": "Argentina"},
+      "0036": {"note": "Australia"},
+      "0040": {"note": "Austria"},
+      "0056": {"note": "Belgium"},
+      "0076": {"note": "Brazil"},
+      "0124": {"note": "Canada"},
+      "0156": {"note": "China"},
+      "0208": {"note": "Denmark"},
+      "0246": {"note": "Finland"},
+      "0250": {"note": "France"},
+      "0276": {"note": "Germany"},
+      "0300": {"note": "Greece"},
+      "0344": {"note": "Hong Kong"},
+      "0356": {"note": "India"},
+      "0372": {"note": "Ireland"},
+      "0376": {"note": "Israel"},
+      "0380": {"note": "Italy"},
+      "0392": {"note": "Japan"},
+      "0410": {"note": "Korea, Republic of"},
+      "0458": {"note": "Malaysia"},
+      "0484": {"note": "Mexico"},
+      "0528": {"note": "Netherlands, Kingdom of the"},
+      "0554": {"note": "New Zealand"},
+      "0566": {"note": "Nigeria"},
+      "0578": {"note": "Norway"},
+      "0608": {"note": "Philippines"},
+      "0616": {"note": "Poland"},
+      "0620": {"note": "Portugal"},
+      "0643": {"note": "Russian Federation"},
+      "0682": {"note": "Saudi Arabia"},
+      "0702": {"note": "Singapore"},
+      "0710": {"note": "South Africa"},
+      "0724": {"note": "Spain"},
+      "0752": {"note": "Sweden"},
+      "0756": {"note": "Switzerland"},
+      "0764": {"note": "Thailand"},
+      "0784": {"note": "United Arab Emirates"},
+      "0792": {"note": "Türkiye"},
+      "0826": {"note": "United Kingdom of Great Britain and Northern Ireland"},
+      "0840": {"note": "United States of America"}
+    }
+  }
+}

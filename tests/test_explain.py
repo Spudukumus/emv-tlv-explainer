@@ -33,6 +33,7 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
                     "sensitive": False,
                     "source": BOOK_3,
                 },
+                "interpretation": None,
                 "children": [
                     {
                         "tag": "5F20",
@@ -46,6 +47,7 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
                             "sensitive": True,
                             "source": BOOK_3,
                         },
+                        "interpretation": None,
                         "children": [],
                     },
                     {
@@ -60,6 +62,7 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
                             "sensitive": False,
                             "source": BOOK_3,
                         },
+                        "interpretation": None,
                         "children": [],
                     },
                 ],
@@ -391,3 +394,336 @@ def test_a_card_response_summary_names_the_status_word_and_its_meaning(hex_, sum
     response = client.post("/explain", json={"hex": hex_, "kind": "response"})
 
     assert response.json()["summary"] == summary
+
+
+TVR_SOURCE = "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results"
+
+
+def explain_one(hex_: str) -> dict:
+    response = client.post("/explain", json={"hex": hex_, "kind": "tlv"})
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_tvr_is_interpreted_bit_by_bit():
+    # Byte 1 bit 8 (ODA not performed) and byte 4 bit 8 (over floor limit).
+    body = explain_one("95058000008000")
+
+    assert body["decode_tree"][0]["interpretation"] == {
+        "meanings": [
+            "Byte 1 bit 8: Offline data authentication was not performed.",
+            "Byte 4 bit 8: The transaction exceeds the floor limit.",
+        ],
+        "source": TVR_SOURCE,
+    }
+
+
+@pytest.mark.parametrize(
+    ("hex_", "meanings"),
+    [
+        (
+            "95050000000001",
+            ["Byte 5 bit 1: Set, but this bit's meaning is not in our list."],
+        ),
+        (
+            "95050000000000",
+            ["No bits set: the terminal recorded no failed checks or exceptions."],
+        ),
+    ],
+    ids=["unlisted-bit", "no-bits"],
+)
+def test_tvr_names_an_unlisted_bit_and_an_all_clear_value_without_guessing(
+    hex_, meanings
+):
+    body = explain_one(hex_)
+
+    assert body["decode_tree"][0]["interpretation"]["meanings"] == meanings
+
+
+@pytest.mark.parametrize(
+    ("hex_", "interpretation"),
+    [
+        (
+            "9B02E800",
+            {
+                "meanings": [
+                    "Byte 1 bit 8: Offline data authentication was performed.",
+                    "Byte 1 bit 7: Cardholder verification was performed.",
+                    "Byte 1 bit 6: Card risk management was performed.",
+                    "Byte 1 bit 4: Terminal risk management was performed.",
+                ],
+                "source": (
+                    "EMV Book 3 v4.4 (EMVCo), Annex C6 Transaction Status Information"
+                ),
+            },
+        ),
+        (
+            "82021980",
+            {
+                "meanings": [
+                    "Byte 1 bit 5: Cardholder verification is supported.",
+                    "Byte 1 bit 4: Terminal risk management is to be performed.",
+                    "Byte 1 bit 1: CDA is supported.",
+                    "Byte 2 bit 8: Set, but this bit's meaning is not in our list.",
+                ],
+                "source": (
+                    "EMV Book 3 v4.4 (EMVCo), Annex C1 Application Interchange Profile"
+                ),
+            },
+        ),
+    ],
+    ids=["tsi", "aip"],
+)
+def test_tsi_and_aip_are_interpreted_bit_by_bit_without_flags(hex_, interpretation):
+    body = explain_one(hex_)
+
+    assert body["decode_tree"][0]["interpretation"] == interpretation
+    assert body["flags"] == []
+
+
+def flag_codes_and_offsets(body: dict) -> list[tuple[str, int]]:
+    return [(flag["code"], flag["offset"]) for flag in body["flags"]]
+
+
+CID_SOURCE = (
+    "EMV Book 3 v4.4 (EMVCo), 6.5.5.4 GENERATE AC Data Field Returned in the "
+    "Response Message"
+)
+
+
+@pytest.mark.parametrize(
+    ("cid", "meanings", "flags"),
+    [
+        (
+            "80",
+            [
+                (
+                    "Cryptogram type: ARQC (Authorisation Request Cryptogram): "
+                    "the card asks to go online to the issuer for a decision."
+                ),
+                "Advice: no advice required.",
+                "Reason: no information given.",
+            ],
+            [],
+        ),
+        (
+            "0A",
+            [
+                (
+                    "Cryptogram type: AAC (Application Authentication Cryptogram): "
+                    "the card declined the transaction."
+                ),
+                "Advice: advice required.",
+                "Reason: PIN Try Limit exceeded.",
+            ],
+            [("cryptogram-aac-declined", 3)],
+        ),
+        (
+            "C7",
+            [
+                "Cryptogram type: value C0 is not in our list.",
+                "Advice: no advice required.",
+                "Reason: value 07 is not in our list.",
+            ],
+            [],
+        ),
+    ],
+    ids=["arqc", "aac", "unlisted"],
+)
+def test_cid_is_interpreted_by_bit_group_and_an_aac_is_flagged(
+    cid, meanings, flags
+):
+    body = explain_one("9F2701" + cid)
+
+    assert body["decode_tree"][0]["interpretation"] == {
+        "meanings": meanings,
+        "source": CID_SOURCE,
+    }
+    assert flag_codes_and_offsets(body) == flags
+
+
+CVM_RESULTS_SOURCE = (
+    "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; EMV Book 3 v4.4 (EMVCo), "
+    "Annex C3 Cardholder Verification Rule Format"
+)
+
+
+@pytest.mark.parametrize(
+    ("cvm_results", "meanings", "flags"),
+    [
+        (
+            "1E0300",
+            [
+                "CVM performed: signature (paper).",
+                "If this CVM is unsuccessful: fail cardholder verification.",
+                "Condition: if the terminal supports the CVM.",
+                "Result: unknown, as for a signature checked after the transaction.",
+            ],
+            [],
+        ),
+        (
+            "410301",
+            [
+                "CVM performed: plaintext PIN verified by the card.",
+                "If this CVM is unsuccessful: apply the next CV Rule.",
+                "Condition: if the terminal supports the CVM.",
+                "Result: failed.",
+            ],
+            [("cvm-failed", 5)],
+        ),
+    ],
+    ids=["signature", "failed-pin"],
+)
+def test_cvm_results_are_interpreted_and_a_failed_cvm_is_flagged(
+    cvm_results, meanings, flags
+):
+    body = explain_one("9F3403" + cvm_results)
+
+    assert body["decode_tree"][0]["interpretation"] == {
+        "meanings": meanings,
+        "source": CVM_RESULTS_SOURCE,
+    }
+    assert flag_codes_and_offsets(body) == flags
+
+
+@pytest.mark.parametrize(
+    ("hex_", "interpretation"),
+    [
+        (
+            "5F2A020978",
+            {
+                "meanings": ["0978: Euro (EUR)."],
+                "source": "ISO 4217 Codes for the representation of currencies",
+            },
+        ),
+        (
+            "5F2A020840",
+            {
+                "meanings": ["0840: US Dollar (USD)."],
+                "source": "ISO 4217 Codes for the representation of currencies",
+            },
+        ),
+        (
+            "9F1A020826",
+            {
+                "meanings": [
+                    "0826: United Kingdom of Great Britain and Northern Ireland."
+                ],
+                "source": (
+                    "ISO 3166-1 Codes for the representation of names of countries "
+                    "(numeric codes)"
+                ),
+            },
+        ),
+    ],
+    ids=["euro", "us-dollar", "united-kingdom"],
+)
+def test_currency_and_country_codes_are_named(hex_, interpretation):
+    body = explain_one(hex_)
+
+    assert body["decode_tree"][0]["interpretation"] == interpretation
+    assert body["flags"] == []
+
+
+@pytest.mark.parametrize(
+    "hex_", ["5F2A020999", "9F1A020999", "5F2A0209A8"], ids=["currency", "country", "non-digit"]
+)
+def test_a_code_not_in_the_list_is_never_guessed(hex_):
+    body = explain_one(hex_)
+
+    assert body["decode_tree"][0]["interpretation"] is None
+    assert body["flags"] == []
+
+
+@pytest.mark.parametrize(
+    ("hex_", "unlisted"),
+    [
+        ("9F27019000", "Byte 1 bit 5: Set, but this bit's meaning is not in our list."),
+        ("9F34039E0300", "Byte 1 bit 8: Set, but this bit's meaning is not in our list."),
+    ],
+    ids=["cid-bit-5", "cvm-results-bit-8"],
+)
+def test_a_set_bit_outside_every_bit_group_is_named_without_guessing(hex_, unlisted):
+    meanings = explain_one(hex_)["decode_tree"][0]["interpretation"]["meanings"]
+
+    assert meanings[-1] == unlisted
+
+
+def test_a_declined_generate_ac_response_shows_its_interpretations_and_flags():
+    # Synthetic GENERATE AC response: CID 00 (AAC), TVR with failed CDA, euro.
+    response = client.post(
+        "/explain",
+        json={
+            "hex": ("7715" "9F270100" "95050400000000" "5F2A020978" "9F36020001")
+            + "9000",
+            "kind": "response",
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    cid, tvr, currency, atc = body["decode_tree"][0]["children"]
+    assert cid["interpretation"]["meanings"][0].startswith("Cryptogram type: AAC")
+    assert tvr["interpretation"]["meanings"] == [
+        "Byte 1 bit 3: Combined DDA/Application Cryptogram Generation (CDA) failed."
+    ]
+    assert currency["interpretation"]["meanings"] == ["0978: Euro (EUR)."]
+    assert atc["interpretation"] is None
+    assert flag_codes_and_offsets(body) == [
+        ("cryptogram-aac-declined", 5),
+        ("offline-data-authentication-failed", 8),
+    ]
+
+
+def test_tvr_bits_raise_semantic_flags_at_the_byte_holding_them():
+    # Byte 1: SDA failed (b7) and CDA failed (b3); byte 3: CV not successful (b8).
+    body = explain_one("95054400800000")
+
+    assert flag_codes_and_offsets(body) == [
+        ("offline-data-authentication-failed", 2),
+        ("cardholder-verification-failed", 4),
+    ]
+    assert body["flags"][0]["severity"] == "warning"
+    assert body["flags"][0]["note"] == (
+        FLAG_CATALOGUE["offline-data-authentication-failed"].note
+    )
+
+
+@pytest.mark.parametrize(
+    ("tvr", "code", "offset"),
+    [
+        ("8000000000", "offline-data-authentication-not-performed", 2),
+        ("4000000000", "offline-data-authentication-failed", 2),
+        ("0800000000", "offline-data-authentication-failed", 2),
+        ("0400000000", "offline-data-authentication-failed", 2),
+        ("1000000000", "card-on-exception-file", 2),
+        ("0040000000", "application-expired", 3),
+        ("0000800000", "cardholder-verification-failed", 4),
+        ("0000200000", "pin-try-limit-exceeded", 4),
+        ("0000000040", "issuer-authentication-failed", 6),
+    ],
+)
+def test_each_flagged_tvr_bit_raises_its_flag(tvr, code, offset):
+    body = explain_one("9505" + tvr)
+
+    assert flag_codes_and_offsets(body) == [(code, offset)]
+
+
+def test_unflagged_tvr_bits_raise_no_flag():
+    # Byte 4 bit 8: over the floor limit, routine and not worth a Flag.
+    assert explain_one("95050000008000")["flags"] == []
+
+
+def test_a_value_of_the_wrong_length_is_flagged_and_never_interpreted():
+    # TVR is 5 bytes; this one has 4. The Flag points at its length byte.
+    body = explain_one("5003414243" "950480000000")
+
+    assert body["decode_tree"][1]["interpretation"] is None
+    assert body["flags"] == [
+        {
+            "code": "value-length-wrong-for-format",
+            "severity": "warning",
+            "offset": 6,
+            "note": FLAG_CATALOGUE["value-length-wrong-for-format"].note,
+        }
+    ]
