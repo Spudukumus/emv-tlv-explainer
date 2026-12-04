@@ -11,6 +11,8 @@ class TagEntry:
     format: str
     sensitive: bool
     source: str
+    note: str
+    note_source: str
 
 
 def load_tag_dictionary() -> dict[str, TagEntry]:

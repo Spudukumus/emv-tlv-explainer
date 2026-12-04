@@ -12,14 +12,15 @@ client = TestClient(app)
 BOOK_3 = "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
 
 
-def test_explain_returns_the_nested_decode_tree_and_a_summary():
+def test_explain_returns_the_nested_masked_decode_tree():
     response = client.post(
         "/explain", json={"hex": "700B5F20034142439F07021234", "kind": "tlv"}
     )
 
     assert response.status_code == 200
-    assert response.json() == {
-        "summary": "TLV Data with 3 Data Objects.",
+    body = response.json()
+    del body["explanation"]
+    assert body == {
         "decode_tree": [
             {
                 "tag": "70",
@@ -32,6 +33,11 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
                     "format": "var.",
                     "sensitive": False,
                     "source": BOOK_3,
+                    "note": (
+                        "The Template a card returns to a READ RECORD command, "
+                        "holding the Data Objects stored in that record."
+                    ),
+                    "note_source": BOOK_3,
                 },
                 "interpretation": None,
                 "children": [
@@ -46,6 +52,11 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
                             "format": "ans",
                             "sensitive": True,
                             "source": BOOK_3,
+                            "note": (
+                                "The cardholder's name as held on the card. It is "
+                                "cardholder data, so its value is masked here."
+                            ),
+                            "note_source": BOOK_3,
                         },
                         "interpretation": None,
                         "children": [],
@@ -61,6 +72,12 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
                             "format": "b",
                             "sensitive": False,
                             "source": BOOK_3,
+                            "note": (
+                                "The Application Usage Control: the issuer's limits "
+                                "on where (domestic or international) and for which "
+                                "services the card may be used."
+                            ),
+                            "note_source": BOOK_3,
                         },
                         "interpretation": None,
                         "children": [],
@@ -138,12 +155,6 @@ def test_explain_accepts_exactly_4_kib():
 
     assert response.status_code == 200
     assert response.json()["decode_tree"][0]["length"] == 4091
-
-
-def test_explain_summary_uses_the_singular_for_one_data_object():
-    response = client.post("/explain", json={"hex": "9F07021234", "kind": "tlv"})
-
-    assert response.json()["summary"] == "TLV Data with 1 Data Object."
 
 
 @pytest.mark.parametrize(
@@ -371,29 +382,74 @@ def test_an_unrecognised_status_word_is_shown_without_a_guessed_meaning():
 
 
 @pytest.mark.parametrize(
-    ("hex_", "summary"),
+    ("hex_", "kind", "summary"),
     [
         (
+            "700B5F20034142439F07021234",
+            "tlv",
+            ("TLV Data. "
+            "Top-level Template: 70 (READ RECORD Response Message Template). "
+            "3 Data Objects. No Flags."),
+        ),
+        (
+            "9F07021234",
+            "tlv",
+            "TLV Data. No top-level Template. 1 Data Object. No Flags.",
+        ),
+        (
+            "6F0070009F07021234",
+            "tlv",
+            ("TLV Data. Top-level Templates: "
+            "6F (File Control Information (FCI) Template), "
+            "70 (READ RECORD Response Message Template). "
+            "3 Data Objects. No Flags."),
+        ),
+        (
+            "FF0100",
+            "tlv",
+            ("TLV Data. Top-level Template: FF01 (a Proprietary Tag). "
+            "1 Data Object. No Flags."),
+        ),
+        (
             ("770A82021980940408010100" "9000"),
-            ("Card Response with 3 Data Objects and Status Word 9000: "
-            "Process completed: the command succeeded."),
+            "response",
+            ("Card Response with Status Word 9000: "
+            "Process completed: the command succeeded. "
+            "Top-level Template: 77 (Response Message Template Format 2). "
+            "3 Data Objects. No Flags."),
         ),
         (
             "6A82",
-            ("Card Response with 0 Data Objects and Status Word 6A82: "
-            "File or application not found."),
+            "response",
+            ("Card Response with Status Word 6A82: File or application not found. "
+            "No top-level Template. 0 Data Objects. "
+            "1 Flag; the most serious is status-word-not-9000 (warning)."),
         ),
         (
             ("9F07021234" "6F01"),
-            "Card Response with 1 Data Object and an unrecognised Status Word 6F01.",
+            "response",
+            ("Card Response with an unrecognised Status Word 6F01. "
+            "No top-level Template. 1 Data Object. "
+            "1 Flag; the most serious is status-word-not-9000 (warning)."),
+        ),
+        (
+            # A TVR raising an info Flag, then a length overrunning the data.
+            ("95058000000000" "9F07051234"),
+            "tlv",
+            ("TLV Data. No top-level Template. 1 Data Object. "
+            "2 Flags; the most serious is length-overruns-data (error)."),
         ),
     ],
-    ids=["success", "bare-error", "unrecognised"],
-)
-def test_a_card_response_summary_names_the_status_word_and_its_meaning(hex_, summary):
-    response = client.post("/explain", json={"hex": hex_, "kind": "response"})
+    ids=[
+        "tlv-template", "tlv-no-template", "tlv-two-templates",
+        "proprietary-template", "response-success", "response-bare-error",
+        "response-unrecognised", "malformed-most-serious-first",
+    ],
+)  # fmt: skip
+def test_the_explanation_summary_is_filled_from_parser_facts(hex_, kind, summary):
+    response = client.post("/explain", json={"hex": hex_, "kind": kind})
 
-    assert response.json()["summary"] == summary
+    assert response.json()["explanation"]["summary"] == summary
 
 
 TVR_SOURCE = "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results"
@@ -727,3 +783,286 @@ def test_a_value_of_the_wrong_length_is_flagged_and_never_interpreted():
             "note": FLAG_CATALOGUE["value-length-wrong-for-format"].note,
         }
     ]
+
+
+PROPRIETARY_NOTE = (
+    "This tag is not in the Tag Dictionary, so it is a Proprietary Tag: decoded "
+    "structurally, with no meaning guessed for it."
+)
+
+
+def test_the_explanation_gives_a_note_per_flag_most_serious_first_and_per_data_object():
+    # TVR (ODA not performed: info), CID (AAC: warning), a Proprietary Tag and a
+    # masked Cardholder Name, in a Template, then 9000.
+    body = client.post(
+        "/explain",
+        json={
+            "hex": ("7713" "95058000000000" "9F270100" "DF0101AB" "5F200141")
+            + "9000",
+            "kind": "response",
+        },
+    ).json()
+
+    assert [flag["code"] for flag in body["flags"]] == [
+        "offline-data-authentication-not-performed",
+        "cryptogram-aac-declined",
+    ]
+    assert body["explanation"]["flags"] == [
+        {
+            "code": "cryptogram-aac-declined",
+            "note": FLAG_CATALOGUE["cryptogram-aac-declined"].note,
+        },
+        {
+            "code": "offline-data-authentication-not-performed",
+            "note": FLAG_CATALOGUE["offline-data-authentication-not-performed"].note,
+        },
+    ]
+    assert body["explanation"]["data_objects"] == [
+        {
+            "tag": "77",
+            "name": "Response Message Template Format 2",
+            "note": (
+                "A response Template whose value holds tagged Data Objects, each "
+                "with its own tag and length."
+            ),
+            "meanings": [],
+        },
+        {
+            "tag": "95",
+            "name": "Terminal Verification Results",
+            "note": (
+                "The Terminal Verification Results: the terminal's record of every "
+                "check that failed or needs attention during the transaction."
+            ),
+            "meanings": [
+                "Byte 1 bit 8: Offline data authentication was not performed."
+            ],
+        },
+        {
+            "tag": "9F27",
+            "name": "Cryptogram Information Data",
+            "note": (
+                "The Cryptogram Information Data: which type of cryptogram the card "
+                "returned (approve offline, go online or decline) and whether "
+                "advice is needed."
+            ),
+            "meanings": [
+                (
+                    "Cryptogram type: AAC (Application Authentication Cryptogram): "
+                    "the card declined the transaction."
+                ),
+                "Advice: no advice required.",
+                "Reason: no information given.",
+            ],
+        },
+        {"tag": "DF01", "name": None, "note": PROPRIETARY_NOTE, "meanings": []},
+        {
+            "tag": "5F20",
+            "name": "Cardholder Name",
+            "note": (
+                "The cardholder's name as held on the card. It is cardholder data, "
+                "so its value is masked here."
+            ),
+            "meanings": [],
+        },
+    ]
+
+
+def test_malformed_input_is_explained_up_to_the_failing_byte():
+    body = explain_one("5003414243" "9F07051234")
+
+    assert [item["tag"] for item in body["explanation"]["data_objects"]] == ["50"]
+    assert body["explanation"]["flags"] == [
+        {
+            "code": "length-overruns-data",
+            "note": FLAG_CATALOGUE["length-overruns-data"].note,
+        }
+    ]
+
+
+# Full Explanations, written out by hand: the same input must always give exactly
+# these (ADR-0009).
+EXPLANATION_SNAPSHOTS = {
+    "tlv-data": (
+        "700B5F20034142439F07021234",
+        "tlv",
+        {
+            "summary": (
+                "TLV Data. "
+                "Top-level Template: 70 (READ RECORD Response Message Template). "
+                "3 Data Objects. No Flags."
+            ),
+            "flags": [],
+            "data_objects": [
+                {
+                    "tag": "70",
+                    "name": "READ RECORD Response Message Template",
+                    "note": (
+                        "The Template a card returns to a READ RECORD command, "
+                        "holding the Data Objects stored in that record."
+                    ),
+                    "meanings": [],
+                },
+                {
+                    "tag": "5F20",
+                    "name": "Cardholder Name",
+                    "note": (
+                        "The cardholder's name as held on the card. It is "
+                        "cardholder data, so its value is masked here."
+                    ),
+                    "meanings": [],
+                },
+                {
+                    "tag": "9F07",
+                    "name": "Application Usage Control",
+                    "note": (
+                        "The Application Usage Control: the issuer's limits on "
+                        "where (domestic or international) and for which services "
+                        "the card may be used."
+                    ),
+                    "meanings": [],
+                },
+            ],
+        },
+    ),
+    "card-response": (
+        ("770A82021980940408010100" "9000"),
+        "response",
+        {
+            "summary": (
+                "Card Response with Status Word 9000: "
+                "Process completed: the command succeeded. "
+                "Top-level Template: 77 (Response Message Template Format 2). "
+                "3 Data Objects. No Flags."
+            ),
+            "flags": [],
+            "data_objects": [
+                {
+                    "tag": "77",
+                    "name": "Response Message Template Format 2",
+                    "note": (
+                        "A response Template whose value holds tagged Data "
+                        "Objects, each with its own tag and length."
+                    ),
+                    "meanings": [],
+                },
+                {
+                    "tag": "82",
+                    "name": "Application Interchange Profile",
+                    "note": (
+                        "The Application Interchange Profile: which functions the "
+                        "card supports in this application, such as offline data "
+                        "authentication and cardholder verification."
+                    ),
+                    "meanings": [
+                        "Byte 1 bit 5: Cardholder verification is supported.",
+                        "Byte 1 bit 4: Terminal risk management is to be performed.",
+                        "Byte 1 bit 1: CDA is supported.",
+                        "Byte 2 bit 8: Set, but this bit's meaning is not in our list.",
+                    ],
+                },
+                {
+                    "tag": "94",
+                    "name": "Application File Locator (AFL)",
+                    "note": (
+                        "The Application File Locator: which files and records on "
+                        "the card the terminal must read, four bytes per file."
+                    ),
+                    "meanings": [],
+                },
+            ],
+        },
+    ),
+    "malformed-input": (
+        ("5003414243" "9F07051234"),
+        "tlv",
+        {
+            "summary": (
+                "TLV Data. No top-level Template. 1 Data Object. "
+                "1 Flag; the most serious is length-overruns-data (error)."
+            ),
+            "flags": [
+                {
+                    "code": "length-overruns-data",
+                    "note": (
+                        "This Data Object's length says more value bytes follow "
+                        "than the data holds, so the data was probably cut short "
+                        "or the length byte is wrong. Decoding stops here, because "
+                        "nothing after it can be trusted to line up."
+                    ),
+                }
+            ],
+            "data_objects": [
+                {
+                    "tag": "50",
+                    "name": "Application Label",
+                    "note": (
+                        "A short name for the application, such as the scheme's "
+                        "product name, that a terminal can show the cardholder."
+                    ),
+                    "meanings": [],
+                },
+            ],
+        },
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    ("hex_", "kind", "explanation"),
+    EXPLANATION_SNAPSHOTS.values(),
+    ids=EXPLANATION_SNAPSHOTS.keys(),
+)
+def test_the_same_input_always_gives_an_identical_explanation(hex_, kind, explanation):
+    for _ in range(2):
+        response = client.post("/explain", json={"hex": hex_, "kind": kind})
+
+        assert response.status_code == 200
+        assert response.json()["explanation"] == explanation
+
+
+@pytest.mark.parametrize(
+    ("hex_", "note"),
+    [
+        (
+            "930100",
+            (
+                "The issuer's signature over the card's static data (the records "
+                "marked for offline data authentication), which the terminal "
+                "checks in Static Data Authentication (SDA)."
+            ),
+        ),
+        (
+            "9F140100",
+            (
+                "The issuer's preferred limit on consecutive offline transactions "
+                "in a terminal that can go online; going past it is recorded in "
+                "the Terminal Verification Results."
+            ),
+        ),
+        (
+            "9F1B0100",
+            (
+                "The terminal's floor limit for this application; a transaction "
+                "above it is recorded in the Terminal Verification Results, and the "
+                "action codes then decide whether it goes online."
+            ),
+        ),
+        (
+            "9F230100",
+            (
+                "The issuer's preferred limit on consecutive offline transactions "
+                "in a terminal that cannot go online; going past it is recorded in "
+                "the Terminal Verification Results."
+            ),
+        ),
+    ],
+    ids=[
+        "93-signed-static-application-data", "9F14-lower-limit", "9F23-upper-limit",
+        "9F1B-floor-limit",
+    ],
+)
+def test_a_data_object_note_states_its_tag_as_emv_defines_it(hex_, note):
+    [item] = explain_one(hex_)["explanation"]["data_objects"]
+
+    assert item["note"] == note

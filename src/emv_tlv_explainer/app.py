@@ -6,15 +6,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator, model_validator
 
+from emv_tlv_explainer import explanation
 from emv_tlv_explainer.flag_catalogue import FLAG_CATALOGUE
-from emv_tlv_explainer.status_word_list import StatusWordEntry, look_up_status_word
+from emv_tlv_explainer.status_word_list import look_up_status_word
 from emv_tlv_explainer.tag_dictionary import TAG_DICTIONARY
 from emv_tlv_explainer.tlv import (
     STATUS_WORD_BYTES,
     DataObject,
-    Decoded,
     Flag,
-    count_data_objects,
     decode,
     decode_card_response,
 )
@@ -78,43 +77,28 @@ def explain(request: ExplainRequest):
         decoded = decode_card_response(data)
     else:
         decoded = decode(data)
-    total = count_data_objects(decoded.tree)
-    if decoded.status_word is None:
-        return {
-            "summary": f"TLV Data with {total} {data_object_noun(total)}.",
-            **decode_tree_and_flags(decoded),
-            "status_word": None,
-        }
-    entry = look_up_status_word(decoded.status_word)
+    decode_tree = [decode_tree_node(data_object) for data_object in decoded.tree]
+    flags = [flag_item(flag) for flag in decoded.flags]
+    status_word = status_word_item(decoded.status_word)
     return {
-        "summary": card_response_summary(total, decoded.status_word, entry),
-        **decode_tree_and_flags(decoded),
-        "status_word": {
-            "value": decoded.status_word,
-            "meaning": entry and entry.note,
-            "source": entry and entry.source,
-        },
+        "explanation": explanation.assemble_explanation(
+            request.kind, decode_tree, flags, status_word
+        ),
+        "decode_tree": decode_tree,
+        "flags": flags,
+        "status_word": status_word,
     }
 
 
-def decode_tree_and_flags(decoded: Decoded) -> dict:
+def status_word_item(status_word: str | None) -> dict | None:
+    if status_word is None:
+        return None
+    entry = look_up_status_word(status_word)
     return {
-        "decode_tree": [decode_tree_node(data_object) for data_object in decoded.tree],
-        "flags": [flag_item(flag) for flag in decoded.flags],
+        "value": status_word,
+        "meaning": entry and entry.note,
+        "source": entry and entry.source,
     }
-
-
-def data_object_noun(total: int) -> str:
-    return "Data Object" if total == 1 else "Data Objects"
-
-
-def card_response_summary(
-    total: int, status_word: str, entry: StatusWordEntry | None
-) -> str:
-    counted = f"Card Response with {total} {data_object_noun(total)}"
-    if entry is None:
-        return f"{counted} and an unrecognised Status Word {status_word}."
-    return f"{counted} and Status Word {status_word}: {entry.note}"
 
 
 def flag_item(flag: Flag) -> dict:
