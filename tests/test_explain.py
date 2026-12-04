@@ -5,6 +5,8 @@ from emv_tlv_explainer.app import app
 
 client = TestClient(app)
 
+BOOK_3 = "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+
 
 def test_explain_returns_the_nested_decode_tree_and_a_summary():
     response = client.post(
@@ -19,13 +21,64 @@ def test_explain_returns_the_nested_decode_tree_and_a_summary():
                 "tag": "70",
                 "length": 11,
                 "value": "5F20034142439F07021234",
+                "proprietary": False,
+                "entry": {
+                    "name": "READ RECORD Response Message Template",
+                    "format": "var.",
+                    "sensitive": False,
+                    "source": BOOK_3,
+                },
                 "children": [
-                    {"tag": "5F20", "length": 3, "value": "414243", "children": []},
-                    {"tag": "9F07", "length": 2, "value": "1234", "children": []},
+                    {
+                        "tag": "5F20",
+                        "length": 3,
+                        "value": "414243",
+                        "proprietary": False,
+                        "entry": {
+                            "name": "Cardholder Name",
+                            "format": "ans",
+                            "sensitive": True,
+                            "source": BOOK_3,
+                        },
+                        "children": [],
+                    },
+                    {
+                        "tag": "9F07",
+                        "length": 2,
+                        "value": "1234",
+                        "proprietary": False,
+                        "entry": {
+                            "name": "Application Usage Control",
+                            "format": "b",
+                            "sensitive": False,
+                            "source": BOOK_3,
+                        },
+                        "children": [],
+                    },
                 ],
             }
         ],
     }
+
+
+def test_a_known_tag_carries_its_tag_dictionary_entry():
+    response = client.post("/explain", json={"hex": "9F07021234", "kind": "tlv"})
+
+    node = response.json()["decode_tree"][0]
+    assert node["proprietary"] is False
+    assert node["entry"]["name"] == "Application Usage Control"
+    assert node["entry"]["format"] == "b"
+    assert node["entry"]["sensitive"] is False
+    assert node["entry"]["source"]
+
+
+def test_a_tag_not_in_the_tag_dictionary_is_a_proprietary_tag():
+    response = client.post("/explain", json={"hex": "DF7F021234", "kind": "tlv"})
+
+    node = response.json()["decode_tree"][0]
+    assert node["proprietary"] is True
+    assert node["entry"] is None
+    assert node["value"] == "1234"
 
 
 @pytest.mark.parametrize(
@@ -62,9 +115,8 @@ def test_explain_ignores_whitespace_in_the_hex():
     )
 
     assert response.status_code == 200
-    assert response.json()["decode_tree"] == [
-        {"tag": "9F07", "length": 2, "value": "1234", "children": []}
-    ]
+    node = response.json()["decode_tree"][0]
+    assert (node["tag"], node["length"], node["value"]) == ("9F07", 2, "1234")
 
 
 def test_explain_accepts_exactly_4_kib():

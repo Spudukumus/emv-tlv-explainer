@@ -64,7 +64,7 @@ A rule-based finding the parser attaches to the Decode Tree: structural (e.g. a 
 ## Protection
 
 **Sensitive Tag**:
-A tag whose value is cardholder data, marked `sensitive: true` in the Tag Dictionary: `5A`, `56`, `57`, `5F20`, `5F24`, `5F25`, `5F30`, `9F1F`, `9F20`, `9F6B`. Any Proprietary Tag whose value contains a Luhn-valid digit run is treated as one too.
+A tag whose value is cardholder data, marked `sensitive: true` in the Tag Dictionary: `5A`, `56`, `57`, `5F20`, `5F24`, `5F25`, `5F30`, `9F0B`, `9F1F`, `9F20`, `9F6B`. Any Proprietary Tag whose value contains a Luhn-valid digit run is treated as one too.
 _Avoid_: PII tag, secret tag
 
 **Masking**:
