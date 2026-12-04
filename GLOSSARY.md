@@ -20,6 +20,18 @@ _Avoid_: Return code, SW
 The data a card returns for a READ RECORD command, wrapped in template `70`. Used in this EMV sense only.
 _Avoid_: Using "record" for any TLV Data
 
+**Kind**:
+The caller's statement of what a submission is: `tlv` (TLV Data) or `response` (a Card Response). Always given by the caller, never inferred.
+_Avoid_: Type, format, mode
+
+**Malformed Input**:
+Valid hex that fails TLV decoding; it still yields a partial Decode Tree with a structural Flag, and is still explained.
+_Avoid_: Invalid input, bad data
+
+**Rejected Input**:
+A submission that cannot be decoded at all (empty, non-hex, an odd number of hex digits, or more than 4 KiB of decoded bytes); it gets a 422 and no Decode Tree.
+_Avoid_: Invalid input, error input
+
 ## Structure
 
 **Data Object**:
@@ -47,8 +59,7 @@ The parser's bit- or code-level meaning of a Data Object's value, e.g. each set 
 _Avoid_: Decoding, translation, meaning
 
 **Flag**:
-A rule-based finding the parser attaches to the Decode Tree: structural (e.g. a length overrunning the data, a non-`9000` Status Word) or semantic (e.g. a TVR bit showing failed offline authentication). Claude explains Flags but never raises them.
-_Avoid_: Warning, anomaly, alert, issue
+A rule-based finding the parser attaches to the Decode Tree: structural (e.g. a length overrunning the data, a non-`9000` Status Word) or semantic (e.g. a TVR bit showing failed offline authentication)._Avoid_: Warning, anomaly, alert, issue
 
 ## Protection
 
@@ -57,11 +68,19 @@ A tag whose value is cardholder data, marked `sensitive: true` in the Tag Dictio
 _Avoid_: PII tag, secret tag
 
 **Masking**:
-Replacing a Sensitive Tag's value in the Decode Tree with a placeholder that keeps its length and format, before any Claude call or log write.
+Replacing a Sensitive Tag's value in the Decode Tree with a placeholder that keeps its length and format (digits shown as `X`, node marked `masked: true`) before the Decode Tree leaves the parser, so responses and logs only ever carry masked values.
 _Avoid_: Redaction, scrubbing, sanitising
 
 ## Output
 
 **Explanation**:
-Claude's structured, plain-English account of a masked Decode Tree: an overall summary, a note per Flag on why it matters, and optional notes per Data Object.
+The parser's plain-English account of a masked Decode Tree, assembled from Notes: an overall summary filled from a fixed template, a Note per Flag on why it matters, and Notes per Data Object.
 _Avoid_: Summary, interpretation, analysis
+
+**Note**:
+A curated piece of plain-English text written for one tag, Interpretation value or Flag, from which Explanations are assembled. Every Note records a public source for the facts it states.
+_Avoid_: Description, comment, blurb
+
+**Flag Catalogue**:
+The curated list of every Flag code the parser can raise, each with its Note and source, shipped in the repo next to the Tag Dictionary.
+_Avoid_: Rules list, error codes
