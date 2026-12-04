@@ -1,8 +1,59 @@
-from fastapi import FastAPI
+from typing import Literal
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, field_validator
+
+from emv_tlv_explainer.tlv import count_data_objects, decode
 
 app = FastAPI()
+
+
+@app.exception_handler(RequestValidationError)
+async def reject_without_echo(request: Request, exc: RequestValidationError):
+    # FastAPI's default 422 echoes the submitted input; it may hold cardholder
+    # data, and no response may carry it (ADR-0008).
+    detail = [
+        {"type": e["type"], "loc": list(e["loc"]), "msg": e["msg"]}
+        for e in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
+MAX_BYTES = 4096
+
+
+class ExplainRequest(BaseModel):
+    hex: str
+    kind: Literal["tlv"]
+
+    @field_validator("hex")
+    @classmethod
+    def must_not_be_rejected_input(cls, value: str) -> str:
+        digits = "".join(value.split())
+        if not digits:
+            raise ValueError("hex is empty")
+        if any(c not in "0123456789abcdefABCDEF" for c in digits):
+            raise ValueError("hex contains a non-hex character")
+        if len(digits) % 2:
+            raise ValueError("hex has an odd number of digits")
+        if len(digits) // 2 > MAX_BYTES:
+            raise ValueError(f"hex decodes to more than {MAX_BYTES} bytes")
+        return digits
 
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.post("/explain")
+def explain(request: ExplainRequest):
+    tree = decode(bytes.fromhex(request.hex))
+    total = count_data_objects(tree)
+    noun = "Data Object" if total == 1 else "Data Objects"
+    return {
+        "summary": f"TLV Data with {total} {noun}.",
+        "decode_tree": tree,
+    }
