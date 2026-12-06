@@ -29,7 +29,7 @@ Valid hex that fails TLV decoding, including nesting deeper than 32 levels; it s
 _Avoid_: Invalid input, bad data
 
 **Rejected Input**:
-A submission that cannot be decoded at all (empty, non-hex, an odd number of hex digits, more than 4 KiB of decoded bytes, or a Card Response shorter than its 2-byte Status Word); it gets a 422 and no Decode Tree. A request body over 64 KiB is refused with a 413 before it is read.
+A submission that cannot be decoded at all (empty, non-hex, an odd number of hex digits, more than 4 KiB of decoded bytes, or a Card Response shorter than its 2-byte Status Word); it gets a 422 and no Decode Tree. A request body over 64 KiB is refused with a 413 before it is parsed.
 _Avoid_: Invalid input, error input
 
 ## Structure

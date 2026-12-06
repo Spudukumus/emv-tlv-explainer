@@ -3,6 +3,7 @@ import re
 
 import pytest
 from fastapi.testclient import TestClient
+from nested_tlv import nested_hex
 
 from emv_tlv_explainer.app import TAG_DICTIONARY, app
 from emv_tlv_explainer.flag_catalogue import FLAG_CATALOGUE
@@ -1255,3 +1256,121 @@ def test_structural_flags_still_fire_inside_a_masked_proprietary_template():
     assert [flag["code"] for flag in body["flags"]] == [
         "value-length-wrong-for-format"
     ]
+
+
+
+def test_nesting_deeper_than_32_levels_is_malformed_input_and_still_explained():
+    response = client.post(
+        "/explain", json={"hex": "5003414243" + nested_hex(33), "kind": "tlv"}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    # The Application Label is 5 bytes and each E0 header 2: 5 + 31 * 2 = 67.
+    assert body["flags"] == [
+        {
+            "code": "nesting-too-deep",
+            "severity": "error",
+            "offset": 67,
+            "note": FLAG_CATALOGUE["nesting-too-deep"].note,
+        }
+    ]
+    node = body["decode_tree"][1]
+    for _ in range(31):
+        [node] = node["children"]
+    assert (node["tag"], node["children"], node["value"]) == ("E0", [], "")
+    assert body["explanation"]["flags"] == [
+        {"code": "nesting-too-deep", "note": FLAG_CATALOGUE["nesting-too-deep"].note}
+    ]
+    assert body["explanation"]["summary"].endswith(
+        "1 Flag; the most serious is nesting-too-deep (error)."
+    )
+
+
+def test_several_hundred_levels_of_nesting_under_4_kib_return_200():
+    hex_ = nested_hex(600)
+    assert len(hex_) // 2 <= 4096
+
+    response = client.post("/explain", json={"hex": hex_, "kind": "tlv"})
+
+    assert response.status_code == 200
+    assert [flag["code"] for flag in response.json()["flags"]] == ["nesting-too-deep"]
+
+
+def test_the_response_to_the_deepest_allowed_4_kib_input_stays_bounded():
+    # 31 Templates with 4-byte headers around a leaf at depth 32 whose 5-byte
+    # header and value fill the rest of 4 KiB. Each Template's value repeats
+    # its subtree, so each of the 4,096 bytes is shown at most once per level,
+    # as 2 hex digits: 32 * 2 * 4096, plus room for the rest of the response.
+    leaf_value_length = 4096 - 31 * 4 - 5
+    hex_ = nested_hex(32, "DF0182" + f"{leaf_value_length:04X}" + "AB" * leaf_value_length)
+    assert len(hex_) // 2 == 4096
+
+    response = client.post("/explain", json={"hex": hex_, "kind": "tlv"})
+
+    assert response.status_code == 200
+    assert response.json()["flags"] == []
+    assert len(response.content) < 32 * 2 * 4096 + 64 * 1024
+
+
+MAX_BODY_BYTES = 65_536
+PAN_DATA_OBJECT = "5A084761739001010119"
+
+
+def body_of_size(size: int) -> bytes:
+    """A JSON body of exactly `size` bytes whose hex is valid once its
+    whitespace is ignored: a PAN Data Object padded with spaces."""
+    template = '{"hex": "' + PAN_DATA_OBJECT + '%s", "kind": "tlv"}'
+    padding = size - len(template % "")
+    return (template % (" " * padding)).encode()
+
+
+def chunks(body: bytes):
+    """Streams the body, so it is sent with no Content-Length."""
+    for start in range(0, len(body), 4096):
+        yield body[start : start + 4096]
+
+
+def post_body(body: bytes, streamed: bool):
+    return client.post(
+        "/explain",
+        content=chunks(body) if streamed else body,
+        headers={"Content-Type": "application/json"},
+    )
+
+
+@pytest.mark.parametrize("streamed", [False, True], ids=["content-length", "streamed"])
+def test_a_body_of_exactly_64_kib_is_accepted(streamed):
+    response = post_body(body_of_size(MAX_BODY_BYTES), streamed)
+
+    assert response.status_code == 200
+    assert response.json()["decode_tree"][0]["tag"] == "5A"
+
+
+@pytest.mark.parametrize("streamed", [False, True], ids=["content-length", "streamed"])
+def test_a_body_over_64_kib_is_refused_with_413_before_it_is_parsed(streamed):
+    response = post_body(body_of_size(MAX_BODY_BYTES + 1), streamed)
+
+    assert response.status_code == 413
+    [detail] = response.json()["detail"]
+    assert set(detail) == {"type", "loc", "msg"}
+    assert detail["loc"] == ["body"]
+
+
+@pytest.mark.parametrize("streamed", [False, True], ids=["content-length", "streamed"])
+def test_a_413_never_echoes_or_logs_the_submitted_hex(streamed, caplog):
+    caplog.set_level(logging.DEBUG)
+
+    response = post_body(body_of_size(MAX_BODY_BYTES + 1), streamed)
+
+    assert response.status_code == 413
+    assert "4761739001010119" not in response.text
+    assert "4761739001010119" not in caplog.text
+
+
+def test_the_413_is_a_documented_response_of_explain():
+    responses = client.get("/openapi.json").json()["paths"]["/explain"]["post"][
+        "responses"
+    ]
+
+    assert "413" in responses

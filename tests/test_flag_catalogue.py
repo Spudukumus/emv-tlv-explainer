@@ -1,4 +1,5 @@
 import pytest
+from nested_tlv import nested_hex
 
 from emv_tlv_explainer.flag_catalogue import load_flag_catalogue
 from emv_tlv_explainer.tlv import FlagCode, decode
@@ -13,6 +14,8 @@ MALFORMED_INPUTS = {
     "truncated-tag": "9F",
     "truncated-length": "9F07",
     "bad-long-form-length": "9F07801234",
+    # A Data Object at depth 33, inside 32 Templates.
+    "nesting-too-deep": nested_hex(33, leaf="9F0700"),
 }
 
 
