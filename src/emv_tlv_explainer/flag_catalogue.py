@@ -3,13 +3,16 @@
 import json
 from dataclasses import dataclass
 from importlib.resources import files
+from typing import Literal
 
 from emv_tlv_explainer.tlv import FlagCode
+
+Severity = Literal["error", "warning", "info"]
 
 
 @dataclass(frozen=True)
 class FlagEntry:
-    severity: str
+    severity: Severity
     note: str
     source: str
 

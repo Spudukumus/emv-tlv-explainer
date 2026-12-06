@@ -14,7 +14,21 @@ Status: complete. All planned issues are closed and the app is deployed.
 
 ## Using it
 
-Open the [live app](https://emv-tlv-explainer.salmondune-3eeca87f.swedencentral.azurecontainerapps.io) in a browser: paste hex, pick the Kind, and read the Decode Tree and Explanation, or load one of the synthetic examples. The API is `POST /explain` with `{"hex": "...", "kind": "tlv" | "response"}`.
+Open the [live app](https://emv-tlv-explainer.salmondune-3eeca87f.swedencentral.azurecontainerapps.io) in a browser: paste hex, pick the Kind, and read the Decode Tree and Explanation, or load one of the synthetic examples. The API is described [below](#api).
+
+## API
+
+`POST /explain` takes `{"hex": "...", "kind": "tlv" | "response"}`. The full request and response schemas are published at `/openapi.json` (and browsable at `/docs`).
+
+- **200**: `explanation` (`summary`, a Note per Flag, a Note per Data Object), `decode_tree`, `flags` and `status_word` (`null` for TLV Data).
+- **422**: Rejected Input (empty, non-hex, an odd number of hex digits, over 4 KiB decoded, or a Card Response shorter than its Status Word). The `detail` items carry only `type`, `loc` and `msg` and never echo the input.
+- **413**: the request body is over 64 KiB (ADR-0011). It has the same `detail` shape.
+
+Things a client should know:
+
+- **Check `flags`, not just the status code.** Malformed Input still gets a 200, with a partial Decode Tree and a structural Flag (ADR-0007). Every `error` Flag is structural, so the input decoded in full only when no Flag has severity `error`.
+- **Flag `code` values are stable identifiers.** Match on `code`, not on `note`, whose wording may change.
+- **`summary` moved.** The top-level `summary` field was removed (#25). It is now `explanation.summary`.
 
 The app scales to zero when idle, so the first visit after a quiet spell takes about 20 seconds while it starts; after that it responds straight away.
 
