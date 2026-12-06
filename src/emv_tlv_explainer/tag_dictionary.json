@@ -171,9 +171,9 @@
     "name": "Application Template",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 139; https://www.emvco.com/specifications/?post_id=80375",
     "note": "A Template holding one directory entry: the Data Objects that describe one application on the card.",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 139; https://www.emvco.com/specifications/?post_id=80375"
   },
   "6F": {
     "name": "File Control Information (FCI) Template",
@@ -243,9 +243,9 @@
     "name": "Application Interchange Profile",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 137; https://www.emvco.com/specifications/?post_id=80375",
     "note": "The Application Interchange Profile: which functions the card supports in this application, such as offline data authentication and cardholder verification.",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 137; https://www.emvco.com/specifications/?post_id=80375"
   },
   "83": {
     "name": "Command Template",
@@ -289,11 +289,11 @@
   },
   "89": {
     "name": "Authorisation Code",
-    "format": "ans",
+    "format": "payment-system-defined",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 139; https://www.emvco.com/specifications/?post_id=80375",
     "note": "The code the authorisation authority returns for an approved transaction.",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 139; https://www.emvco.com/specifications/?post_id=80375"
   },
   "8A": {
     "name": "Authorisation Response Code",
@@ -363,9 +363,9 @@
     "name": "Signed Static Application Data",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 156; https://www.emvco.com/specifications/?post_id=80375",
     "note": "The issuer's signature over the card's static data (the records marked for offline data authentication), which the terminal checks in Static Data Authentication (SDA).",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 156; https://www.emvco.com/specifications/?post_id=80375"
   },
   "94": {
     "name": "Application File Locator (AFL)",
@@ -379,9 +379,9 @@
     "name": "Terminal Verification Results",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 157; https://www.emvco.com/specifications/?post_id=80375",
     "note": "The Terminal Verification Results: the terminal's record of every check that failed or needs attention during the transaction.",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 157; https://www.emvco.com/specifications/?post_id=80375"
   },
   "97": {
     "name": "Transaction Certificate Data Object List (TDOL)",
@@ -419,9 +419,9 @@
     "name": "Transaction Status Information",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 160; https://www.emvco.com/specifications/?post_id=80375",
     "note": "The Transaction Status Information: which processing steps the terminal performed.",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 160; https://www.emvco.com/specifications/?post_id=80375"
   },
   "9C": {
     "name": "Transaction Type",
@@ -587,9 +587,9 @@
     "name": "Lower Consecutive Offline Limit",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 151; https://www.emvco.com/specifications/?post_id=80375",
     "note": "The issuer's preferred limit on consecutive offline transactions in a terminal that can go online; going past it is recorded in the Terminal Verification Results.",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary; EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 151; Annex C5 Terminal Verification Results, Table 46, pp. 179-181; https://www.emvco.com/specifications/?post_id=80375"
   },
   "9F15": {
     "name": "Merchant Category Code",
@@ -643,9 +643,9 @@
     "name": "Terminal Floor Limit",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 157; https://www.emvco.com/specifications/?post_id=80375",
     "note": "The terminal's floor limit for this application; a transaction above it is recorded in the Terminal Verification Results, and the action codes then decide whether it goes online.",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary; EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results; 10.7 Terminal Action Analysis"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 157; Annex C5 Terminal Verification Results, Table 46, pp. 179-181; 10.7 Terminal Action Analysis, p. 122; https://www.emvco.com/specifications/?post_id=80375"
   },
   "9F1C": {
     "name": "Terminal Identification",
@@ -707,9 +707,9 @@
     "name": "Upper Consecutive Offline Limit",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 161; https://www.emvco.com/specifications/?post_id=80375",
     "note": "The issuer's preferred limit on consecutive offline transactions in a terminal that cannot go online; going past it is recorded in the Terminal Verification Results.",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary; EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 161; Annex C5 Terminal Verification Results, Table 46, pp. 179-181; https://www.emvco.com/specifications/?post_id=80375"
   },
   "9F24": {
     "name": "Payment Account Reference (PAR)",
@@ -739,9 +739,9 @@
     "name": "Cryptogram Information Data",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 144; https://www.emvco.com/specifications/?post_id=80375",
     "note": "The Cryptogram Information Data: which type of cryptogram the card returned (approve offline, go online or decline) and whether advice is needed.",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 144; https://www.emvco.com/specifications/?post_id=80375"
   },
   "9F2D": {
     "name": "Integrated Circuit Card (ICC) PIN Encipherment Public Key Certificate",
@@ -787,9 +787,9 @@
     "name": "Cardholder Verification Method (CVM) Results",
     "format": "b",
     "sensitive": false,
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 143; https://www.emvco.com/specifications/?post_id=80375",
     "note": "The CVM Results: the outcome of the last Cardholder Verification Method the terminal performed.",
-    "note_source": "EMV Book 3 v4.4 (EMVCo), Annex A1 Data Elements Dictionary"
+    "note_source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex A1 Data Elements by Name, Table 37 Data Elements Dictionary, p. 143; https://www.emvco.com/specifications/?post_id=80375"
   },
   "9F35": {
     "name": "Terminal Type",
