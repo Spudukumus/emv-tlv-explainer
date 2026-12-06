@@ -4,7 +4,10 @@ Each tag's entry in interpretations.json takes one of three forms:
 
 - `bits`: a Note per bit, keyed `"<byte>.<bit>"`; every set bit is reported.
 - `bit_groups`: a Note per value of a group of bits in one byte, picked out by
-  a mask; set bits outside every group are reported too.
+  a mask; set bits outside every group are reported too. A group with `unless`
+  is left out when another group of bits takes one of the listed values, and a
+  value with `note_when` takes the first of its alternative Notes whose
+  condition holds.
 - `codes`: a Note per whole value, such as an ISO 4217 currency code.
 
 A bit or code not in the curated table is reported as unlisted or gets no
@@ -78,13 +81,23 @@ def interpret_bit_groups(
     meanings = []
     flags = []
     for group in groups:
+        if "unless" in group and condition_holds(group["unless"], data):
+            continue
         index = group["byte"] - 1
-        key = f"{data[index] & int(group['mask'], 16):02X}"
+        key = masked_key(group, data)
         entry = group["values"].get(key)
         if entry is None:
             meanings.append(f"{group['name']}: value {key} is not in our list.")
             continue
-        meanings.append(f"{group['name']}: {entry['note']}")
+        note = next(
+            (
+                variant["note"]
+                for variant in entry.get("note_when", [])
+                if condition_holds(variant, data)
+            ),
+            entry["note"],
+        )
+        meanings.append(f"{group['name']}: {note}")
         if "flag" in entry:
             flags.append((entry["flag"], index))
     for byte_number, byte in enumerate(data, start=1):
@@ -95,6 +108,16 @@ def interpret_bit_groups(
         for bit in set_bits(byte & ~covered):
             meanings.append(f"Byte {byte_number} bit {bit}: {UNLISTED_BIT}")
     return meanings, flags
+
+
+def masked_key(selector: dict, data: bytes) -> str:
+    """The bits a selector's `byte` and `mask` pick out, as two hex digits."""
+    return f"{data[selector['byte'] - 1] & int(selector['mask'], 16):02X}"
+
+
+def condition_holds(condition: dict, data: bytes) -> bool:
+    """Whether the masked bits of the condition's byte take one of its values."""
+    return masked_key(condition, data) in condition["in"]
 
 
 def interpret_bits(spec: dict, data: bytes) -> tuple[list[str], list[SemanticFlag]]:

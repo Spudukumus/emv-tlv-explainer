@@ -435,6 +435,22 @@ def test_an_unrecognised_status_word_is_shown_without_a_guessed_meaning():
             "3 Data Objects. No Flags."),
         ),
         (
+            ("8006198008010100" "9000"),
+            "response",
+            ("Card Response with Status Word 9000: "
+            "Process completed: the command succeeded. "
+            "Response Message Template Format 1 (80). "
+            "1 Data Object. No Flags."),
+        ),
+        (
+            "800219807700",
+            "tlv",
+            ("TLV Data. "
+            "Top-level Template: 77 (Response Message Template Format 2). "
+            "Response Message Template Format 1 (80). "
+            "2 Data Objects. No Flags."),
+        ),
+        (
             "6A82",
             "response",
             ("Card Response with Status Word 6A82: File or application not found. "
@@ -458,7 +474,8 @@ def test_an_unrecognised_status_word_is_shown_without_a_guessed_meaning():
     ],
     ids=[
         "tlv-template", "tlv-no-template", "tlv-two-templates",
-        "proprietary-template", "response-success", "response-bare-error",
+        "proprietary-template", "response-success", "response-format-1",
+        "format-1-beside-template", "response-bare-error",
         "response-unrecognised", "malformed-most-serious-first",
     ],
 )  # fmt: skip
@@ -734,7 +751,8 @@ def test_cid_is_interpreted_by_bit_group_and_an_aac_is_flagged(
 
 
 CVM_RESULTS_SOURCE = (
-    "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; EMV Book 3 v4.4 (EMVCo), "
+    "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; 6.3.4.5; "
+    "EMV Book 3 v4.4 (EMVCo), "
     "Annex C3 Cardholder Verification Rule Format"
 )
 
@@ -762,8 +780,31 @@ CVM_RESULTS_SOURCE = (
             ],
             [("cvm-failed", 5)],
         ),
+        (
+            "3F0000",
+            ["CVM performed: no CVM performed.", "Result: unknown."],
+            [],
+        ),
+        (
+            "3F0001",
+            ["CVM performed: no CVM performed.", "Result: failed."],
+            [("cvm-failed", 5)],
+        ),
+        (
+            "1F0302",
+            [
+                "CVM performed: no CVM required.",
+                "If this CVM is unsuccessful: fail cardholder verification.",
+                "Condition: if the terminal supports the CVM.",
+                "Result: successful.",
+            ],
+            [],
+        ),
     ],
-    ids=["signature", "failed-pin"],
+    ids=[
+        "signature", "failed-pin", "no-cvm-performed-unknown",
+        "no-cvm-performed-failed", "no-cvm-required-successful",
+    ],
 )
 def test_cvm_results_are_interpreted_and_a_failed_cvm_is_flagged(
     cvm_results, meanings, flags
