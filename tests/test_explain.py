@@ -390,6 +390,11 @@ def test_an_unrecognised_status_word_is_shown_without_a_guessed_meaning():
     assert [(f["code"], f["offset"]) for f in body["flags"]] == [
         ("status-word-not-9000", 5)
     ]
+    assert body["explanation"]["summary"] == (
+        "Card Response with an unrecognised Status Word 6F01. "
+        "No top-level Template. 1 Data Object. "
+        "1 Flag; the most serious is status-word-not-9000 (warning)."
+    )
 
 
 @pytest.mark.parametrize(
@@ -461,6 +466,125 @@ def test_the_explanation_summary_is_filled_from_parser_facts(hex_, kind, summary
     response = client.post("/explain", json={"hex": hex_, "kind": kind})
 
     assert response.json()["explanation"]["summary"] == summary
+
+
+T0_SOURCE = (
+    "EMV Book 1 v4.3 (EMVCo), 9.3.1.2 "
+    "(in 9.3.1 Transportation of C-APDUs and R-APDUs by T=0)"
+)
+T0_ZERO_SW2_SOURCE = f"ISO/IEC 7816-3:2006, 12.2.6; {T0_SOURCE}"
+BOOK_3_V4_3_STATUS_BYTES_SOURCE = (
+    "EMV Book 3 v4.3 (EMVCo), 6.3.5 Coding of the Status Bytes, Table 4"
+)
+
+
+def oracle_iso7816_source(constant: str) -> str:
+    return (
+        f"Oracle Java Card 3.2 API, javacard.framework.ISO7816.{constant} "
+        "(corroborates the ISO/IEC 7816-4 interindustry meaning; "
+        "ISO/IEC 7816-4 itself not checked)"
+    )
+
+
+@pytest.mark.parametrize(
+    ("status_word", "meaning", "source"),
+    [
+        (
+            "6100",
+            ("256 more response bytes are waiting (SW2 00 means 256): on a T=0 "
+            "link the terminal fetches them with GET RESPONSE. This is a "
+            "transport step the terminal handles, not the command's final "
+            "outcome."),
+            T0_ZERO_SW2_SOURCE,
+        ),
+        (
+            "6110",
+            ("SW2 more response bytes are waiting: on a T=0 link the terminal "
+            "fetches them with GET RESPONSE. This is a transport step the "
+            "terminal handles, not the command's final outcome."),
+            T0_SOURCE,
+        ),
+        (
+            "6C00",
+            ("Wrong length Le: on a T=0 link the terminal sends the command "
+            "again with Le set to 00, which means 256, the exact number of "
+            "bytes available. This is a transport step the terminal handles, "
+            "not the command's final outcome."),
+            T0_ZERO_SW2_SOURCE,
+        ),
+        (
+            "6C10",
+            ("Wrong length Le: on a T=0 link the terminal sends the command "
+            "again with Le set to SW2, the exact number of bytes available. "
+            "This is a transport step the terminal handles, not the command's "
+            "final outcome."),
+            T0_SOURCE,
+        ),
+        (
+            "63C2",
+            ("Counter in SW2's low digit (for example, after VERIFY it is the "
+            "number of PIN tries left)."),
+            BOOK_3_V4_3_STATUS_BYTES_SOURCE,
+        ),
+        (
+            "6283",
+            ("Selected file invalidated (for example, after SELECT the "
+            "application is blocked)."),
+            BOOK_3_V4_3_STATUS_BYTES_SOURCE,
+        ),
+        (
+            "6983",
+            ("Authentication method blocked (for example, after VERIFY the PIN "
+            "try limit was reached)."),
+            BOOK_3_V4_3_STATUS_BYTES_SOURCE,
+        ),
+        (
+            "6700",
+            "Wrong length: the card rejected the length the command gave.",
+            oracle_iso7816_source("SW_WRONG_LENGTH"),
+        ),
+        (
+            "6A86",
+            ("Incorrect P1 or P2: the card rejected the command's parameter "
+            "bytes P1 and P2."),
+            oracle_iso7816_source("SW_INCORRECT_P1P2"),
+        ),
+        (
+            "6D00",
+            ("Instruction not supported: the card does not support the "
+            "command's instruction byte (INS)."),
+            oracle_iso7816_source("SW_INS_NOT_SUPPORTED"),
+        ),
+        (
+            "6E00",
+            ("Class not supported: the card does not support the command's "
+            "class byte (CLA)."),
+            oracle_iso7816_source("SW_CLA_NOT_SUPPORTED"),
+        ),
+        (
+            "6F00",
+            ("No precise diagnosis: the command failed and the card gave no "
+            "more specific reason."),
+            oracle_iso7816_source("SW_UNKNOWN"),
+        ),
+    ],
+)  # fmt: skip
+def test_a_status_word_is_shown_with_its_meaning_and_summarised(
+    status_word, meaning, source
+):
+    response = client.post("/explain", json={"hex": status_word, "kind": "response"})
+
+    body = response.json()
+    assert body["status_word"] == {
+        "value": status_word,
+        "meaning": meaning,
+        "source": source,
+    }
+    assert body["explanation"]["summary"] == (
+        f"Card Response with Status Word {status_word}: {meaning} "
+        "No top-level Template. 0 Data Objects. "
+        "1 Flag; the most serious is status-word-not-9000 (warning)."
+    )
 
 
 TVR_SOURCE = "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results"
