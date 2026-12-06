@@ -1,7 +1,7 @@
 import pytest
 from nested_tlv import nested_hex
 
-from emv_tlv_explainer.tlv import DataObject, Flag, decode
+from emv_tlv_explainer.tlv import DataObject, Flag, decode, decode_card_response
 
 
 def test_decodes_a_single_primitive_data_object():
@@ -175,3 +175,60 @@ def test_several_hundred_levels_of_nesting_stop_at_depth_32_without_failing():
 
     assert [flag.code for flag in decoded.flags] == ["nesting-too-deep"]
     assert depth(decoded.tree) == 32
+
+
+def test_00_padding_around_a_data_object_is_skipped():
+    decoded = decode(bytes.fromhex("00" "500141" "00"))
+
+    assert decoded.tree == [DataObject(tag="50", length=1, value="41", children=[])]
+    assert decoded.flags == []
+
+
+def test_00_padding_between_data_objects_and_inside_a_template_is_skipped():
+    # The Template's 11 value bytes hold 3 padding bytes, left out of its value.
+    decoded = decode(
+        bytes.fromhex("0000" "700B" "00" "500141" "00" "9F07021234" "00" "00" "500142")
+    )
+
+    assert decoded.tree == [
+        DataObject(
+            tag="70",
+            length=11,
+            value="5001419F07021234",
+            children=[
+                DataObject(tag="50", length=1, value="41", children=[]),
+                DataObject(tag="9F07", length=2, value="1234", children=[]),
+            ],
+        ),
+        DataObject(tag="50", length=1, value="42", children=[]),
+    ]
+    assert decoded.flags == []
+
+
+def test_a_00_byte_inside_a_primitive_value_is_kept():
+    tree = decode(bytes.fromhex("9F0703000100")).tree
+
+    assert tree == [DataObject(tag="9F07", length=3, value="000100", children=[])]
+
+
+def test_a_malformed_field_after_padding_flags_its_absolute_offset():
+    # Inside the Template, 9F07 claims 5 value bytes; its length byte is at offset 7.
+    decoded = decode(bytes.fromhex("00" "7007" "0000" "9F07051234"))
+
+    assert decoded.tree == [DataObject(tag="70", length=7, value="", children=[])]
+    assert decoded.flags == [Flag(code="length-overruns-data", offset=7)]
+
+
+def test_input_of_only_padding_decodes_to_an_empty_tree():
+    decoded = decode(bytes.fromhex("000000"))
+
+    assert decoded.tree == []
+    assert decoded.flags == []
+
+
+def test_padding_before_a_card_response_status_word_leaves_it_intact():
+    decoded = decode_card_response(bytes.fromhex("500141" "00" "9000"))
+
+    assert decoded.tree == [DataObject(tag="50", length=1, value="41", children=[])]
+    assert decoded.status_word == "9000"
+    assert decoded.flags == []
