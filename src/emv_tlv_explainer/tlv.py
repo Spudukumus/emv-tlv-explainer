@@ -16,6 +16,9 @@ MORE_TAG_BYTES = 0x80  # subsequent tag byte: another tag byte follows
 LONG_FORM_LENGTH = 0x80  # first length byte: the low bits count the length bytes
 # EMV Book 3 Annex B: a length field is at most 3 bytes (81 xx or 82 xx xx).
 MAX_SUBSEQUENT_LENGTH_BYTES = 2
+# EMV Book 3 v4.4 Annex B: 00 bytes may pad before, between and after Data
+# Objects; where a tag is expected, they are skipped.
+PADDING_BYTE = 0x00
 # ADR-0011: top-level Data Objects sit at depth 1, and none may sit deeper than
 # 32. This bounds every recursive walk of the Decode Tree.
 MAX_NESTING_DEPTH = 32
@@ -125,6 +128,9 @@ def _decode_with_headers(
     objects = []
     i = 0
     while i < len(data):
+        if data[i] == PADDING_BYTE:
+            i += 1
+            continue
         start = i
         i += 1
         if data[start] & TAG_NUMBER_FOLLOWS == TAG_NUMBER_FOLLOWS:
@@ -170,7 +176,7 @@ def _decode_with_headers(
                 )
             children = [child for _, child in children_with_headers]
             # A Template's value shows its children's masked values, never raw
-            # ones, and never bytes that failed to decode.
+            # ones, never bytes that failed to decode, and never 00 padding.
             value_hex = "".join(
                 child_header + child.value
                 for child_header, child in children_with_headers
