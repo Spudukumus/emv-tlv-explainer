@@ -604,7 +604,10 @@ def test_a_status_word_is_shown_with_its_meaning_and_summarised(
     )
 
 
-TVR_SOURCE = "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results"
+TVR_SOURCE = (
+    "EMV Book 3 v4.4 (EMVCo, October 2022), Annex C5 Terminal Verification Results, "
+    "Table 46, pp. 179-181; https://www.emvco.com/specifications/?post_id=80375"
+)
 
 
 def explain_one(hex_: str) -> dict:
@@ -661,7 +664,9 @@ def test_tvr_names_an_unlisted_bit_and_an_all_clear_value_without_guessing(
                     "Byte 1 bit 4: Terminal risk management was performed.",
                 ],
                 "source": (
-                    "EMV Book 3 v4.4 (EMVCo), Annex C6 Transaction Status Information"
+                    "EMV Book 3 v4.4 (EMVCo, October 2022), Annex C6 Transaction "
+                    "Status Information, Table 47, p. 182; "
+                    "https://www.emvco.com/specifications/?post_id=80375"
                 ),
             },
         ),
@@ -675,7 +680,9 @@ def test_tvr_names_an_unlisted_bit_and_an_all_clear_value_without_guessing(
                     "Byte 2 bit 8: Set, but this bit's meaning is not in our list.",
                 ],
                 "source": (
-                    "EMV Book 3 v4.4 (EMVCo), Annex C1 Application Interchange Profile"
+                    "EMV Book 3 v4.4 (EMVCo, October 2022), Annex C1 Application "
+                    "Interchange Profile, Table 41, p. 173; "
+                    "https://www.emvco.com/specifications/?post_id=80375"
                 ),
             },
         ),
@@ -694,8 +701,9 @@ def flag_codes_and_offsets(body: dict) -> list[tuple[str, int]]:
 
 
 CID_SOURCE = (
-    "EMV Book 3 v4.4 (EMVCo), 6.5.5.4 GENERATE AC Data Field Returned in the "
-    "Response Message"
+    "EMV Book 3 v4.4 (EMVCo, October 2022), 6.5.5.4 GENERATE AC Data Field Returned "
+    "in the Response Message, Table 15 Coding of Cryptogram Information Data, p. 59; "
+    "https://www.emvco.com/specifications/?post_id=80375"
 )
 
 
@@ -751,9 +759,11 @@ def test_cid_is_interpreted_by_bit_group_and_an_aac_is_flagged(
 
 
 CVM_RESULTS_SOURCE = (
-    "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; 6.3.4.5; "
-    "EMV Book 3 v4.4 (EMVCo), "
-    "Annex C3 Cardholder Verification Rule Format"
+    "EMV Book 4 v4.4 (EMVCo, October 2022), Annex A4 CVM Results, Table 33, p. 115; "
+    "6.3.4.5 CVM Results, p. 49; https://www.emvco.com/specifications/?post_id=80373; "
+    "EMV Book 3 v4.4 (EMVCo, October 2022), Annex C3 Cardholder Verification Rule "
+    "Format, Tables 43 and 44, pp. 175-177; "
+    "https://www.emvco.com/specifications/?post_id=80375"
 )
 
 

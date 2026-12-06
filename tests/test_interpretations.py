@@ -1,7 +1,7 @@
 import pytest
 
 from emv_tlv_explainer.flag_catalogue import FLAG_CATALOGUE
-from emv_tlv_explainer.interpretations import INTERPRETATIONS
+from emv_tlv_explainer.interpretations import INTERPRETATIONS, interpret
 from emv_tlv_explainer.tag_dictionary import TAG_DICTIONARY
 
 
@@ -38,3 +38,80 @@ def test_every_flag_an_interpretation_raises_is_in_the_flag_catalogue(tag):
     for entry in entries(INTERPRETATIONS[tag]):
         if "flag" in entry:
             assert entry["flag"] in FLAG_CATALOGUE
+
+
+# Each expected meaning was read by hand from the EMV v4.4 table named beside
+# it (Book 3 or Book 4, October 2022), not derived from interpretations.json.
+@pytest.mark.parametrize(
+    ("tag", "value", "meaning"),
+    [
+        # Book 3 Annex C5 Table 46, p. 180: TVR byte 3 bit 3 is "Online CVM
+        # captured" in v4.4 (v4.3 had "Online PIN entered").
+        ("95", "0000040000", "Byte 3 bit 3: An online CVM was captured."),
+        # Book 3 Annex C5 Table 46, p. 179: TVR byte 1 bit 7 is "SDA failed".
+        ("95", "4000000000", "Byte 1 bit 7: Static Data Authentication (SDA) failed."),
+        # Book 3 Annex C1 Table 41, p. 173: AIP byte 1 bit 1 is "CDA supported".
+        ("82", "0100", "Byte 1 bit 1: CDA is supported."),
+        # Book 3 Annex C6 Table 47, p. 182: TSI byte 1 bit 3 is "Script
+        # processing was performed".
+        ("9B", "0400", "Byte 1 bit 3: Issuer script processing was performed."),
+        # Book 3 6.5.5.4 Table 15, p. 59: CID b8-b7 = 10 is ARQC.
+        (
+            "9F27",
+            "80",
+            (
+                "Cryptogram type: ARQC (Authorisation Request Cryptogram): the card "
+                "asks to go online to the issuer for a decision."
+            ),
+        ),
+        # Book 4 Annex A4 Table 33, p. 115: byte 1 '3F' if no CVM is performed.
+        ("9F34", "3F0000", "CVM performed: no CVM performed."),
+    ],
+)
+def test_meanings_match_the_v4_4_tables(tag, value, meaning):
+    interpretation, _ = interpret(tag, value)
+
+    assert meaning in interpretation.meanings
+
+
+BOOK_3 = "EMV Book 3 v4.4 (EMVCo, October 2022)"
+BOOK_3_URL = "https://www.emvco.com/specifications/?post_id=80375"
+BOOK_4 = "EMV Book 4 v4.4 (EMVCo, October 2022)"
+BOOK_4_URL = "https://www.emvco.com/specifications/?post_id=80373"
+
+
+# Each table and page was checked in the v4.4 PDFs (issue #35).
+@pytest.mark.parametrize(
+    ("tag", "source"),
+    [
+        (
+            "95",
+            f"{BOOK_3}, Annex C5 Terminal Verification Results, Table 46, pp. 179-181; {BOOK_3_URL}",
+        ),
+        (
+            "9B",
+            f"{BOOK_3}, Annex C6 Transaction Status Information, Table 47, p. 182; {BOOK_3_URL}",
+        ),
+        (
+            "82",
+            f"{BOOK_3}, Annex C1 Application Interchange Profile, Table 41, p. 173; {BOOK_3_URL}",
+        ),
+        (
+            "9F27",
+            (
+                f"{BOOK_3}, 6.5.5.4 GENERATE AC Data Field Returned in the Response Message, "
+                f"Table 15 Coding of Cryptogram Information Data, p. 59; {BOOK_3_URL}"
+            ),
+        ),
+        (
+            "9F34",
+            (
+                f"{BOOK_4}, Annex A4 CVM Results, Table 33, p. 115; 6.3.4.5 CVM Results, p. 49; {BOOK_4_URL}; "
+                f"{BOOK_3}, Annex C3 Cardholder Verification Rule Format, Tables 43 and 44, "
+                f"pp. 175-177; {BOOK_3_URL}"
+            ),
+        ),
+    ],
+)
+def test_audited_interpretations_cite_edition_table_page_and_url(tag, source):
+    assert INTERPRETATIONS[tag]["source"] == source

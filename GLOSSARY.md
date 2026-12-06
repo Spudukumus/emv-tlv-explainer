@@ -43,7 +43,7 @@ A constructed Data Object whose value holds further Data Objects, e.g. `70` or `
 _Avoid_: Container, group
 
 **Tag Dictionary**:
-The curated, source-attributed list of known tags shipped in the repo, giving each tag's name and format.
+The curated, source-attributed list of known tags shipped in the repo, giving each tag's name and format. The format is an EMV Book 3 format code, or `payment-system-defined` where Book 3 leaves it to the payment systems (e.g. `89`, Authorisation Code).
 _Avoid_: Tag list, spec, EMV dictionary
 
 **Proprietary Tag**:

@@ -1,6 +1,6 @@
 {
   "95": {
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex C5 Terminal Verification Results, Table 46, pp. 179-181; https://www.emvco.com/specifications/?post_id=80375",
     "length": 5,
     "no_bits_set": "No bits set: the terminal recorded no failed checks or exceptions.",
     "bits": {
@@ -21,7 +21,7 @@
       "3.6": {"note": "The PIN Try Limit was exceeded.", "flag": "pin-try-limit-exceeded"},
       "3.5": {"note": "PIN entry was required, but the PIN pad was missing or not working."},
       "3.4": {"note": "PIN entry was required and the PIN pad was present, but no PIN was entered."},
-      "3.3": {"note": "An online PIN was entered."},
+      "3.3": {"note": "An online CVM was captured."},
       "4.8": {"note": "The transaction exceeds the floor limit."},
       "4.7": {"note": "The lower consecutive offline limit was exceeded."},
       "4.6": {"note": "The upper consecutive offline limit was exceeded."},
@@ -34,7 +34,7 @@
     }
   },
   "9B": {
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex C6 Transaction Status Information",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex C6 Transaction Status Information, Table 47, p. 182; https://www.emvco.com/specifications/?post_id=80375",
     "length": 2,
     "no_bits_set": "No bits set: no processing step is recorded as performed.",
     "bits": {
@@ -47,7 +47,7 @@
     }
   },
   "82": {
-    "source": "EMV Book 3 v4.4 (EMVCo), Annex C1 Application Interchange Profile",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), Annex C1 Application Interchange Profile, Table 41, p. 173; https://www.emvco.com/specifications/?post_id=80375",
     "length": 2,
     "no_bits_set": "No bits set: the card supports none of the listed functions.",
     "bits": {
@@ -60,7 +60,7 @@
     }
   },
   "9F27": {
-    "source": "EMV Book 3 v4.4 (EMVCo), 6.5.5.4 GENERATE AC Data Field Returned in the Response Message",
+    "source": "EMV Book 3 v4.4 (EMVCo, October 2022), 6.5.5.4 GENERATE AC Data Field Returned in the Response Message, Table 15 Coding of Cryptogram Information Data, p. 59; https://www.emvco.com/specifications/?post_id=80375",
     "length": 1,
     "bit_groups": [
       {
@@ -96,7 +96,7 @@
     ]
   },
   "9F34": {
-    "source": "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; 6.3.4.5; EMV Book 3 v4.4 (EMVCo), Annex C3 Cardholder Verification Rule Format",
+    "source": "EMV Book 4 v4.4 (EMVCo, October 2022), Annex A4 CVM Results, Table 33, p. 115; 6.3.4.5 CVM Results, p. 49; https://www.emvco.com/specifications/?post_id=80373; EMV Book 3 v4.4 (EMVCo, October 2022), Annex C3 Cardholder Verification Rule Format, Tables 43 and 44, pp. 175-177; https://www.emvco.com/specifications/?post_id=80375",
     "length": 3,
     "bit_groups": [
       {
