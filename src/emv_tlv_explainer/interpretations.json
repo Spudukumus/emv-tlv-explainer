@@ -96,7 +96,7 @@
     ]
   },
   "9F34": {
-    "source": "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; EMV Book 3 v4.4 (EMVCo), Annex C3 Cardholder Verification Rule Format",
+    "source": "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; 6.3.4.5; EMV Book 3 v4.4 (EMVCo), Annex C3 Cardholder Verification Rule Format",
     "length": 3,
     "bit_groups": [
       {
@@ -137,6 +137,7 @@
         "name": "If this CVM is unsuccessful",
         "byte": 1,
         "mask": "40",
+        "unless": {"byte": 1, "mask": "3F", "in": ["3F"]},
         "values": {
           "00": {
             "note": "fail cardholder verification."
@@ -150,6 +151,7 @@
         "name": "Condition",
         "byte": 2,
         "mask": "FF",
+        "unless": {"byte": 1, "mask": "3F", "in": ["3F"]},
         "values": {
           "00": {
             "note": "always."
@@ -189,7 +191,15 @@
         "mask": "FF",
         "values": {
           "00": {
-            "note": "unknown, as for a signature checked after the transaction."
+            "note": "unknown.",
+            "note_when": [
+              {
+                "byte": 1,
+                "mask": "3F",
+                "in": ["03", "05", "1E"],
+                "note": "unknown, as for a signature checked after the transaction."
+              }
+            ]
           },
           "01": {
             "note": "failed.",

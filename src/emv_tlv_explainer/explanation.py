@@ -8,6 +8,10 @@ from emv_tlv_explainer.tlv import CONSTRUCTED
 
 SEVERITY_RANK = {"error": 0, "warning": 1, "info": 2}
 
+# Response Message Template Format 1: primitive, so not a Template, but a
+# top-level response format worth naming in the summary.
+FORMAT_1_TAG = "80"
+
 # Describes only how the parser treats the tag, so it states no fact that
 # needs a public source (ADR-0003).
 
@@ -57,7 +61,7 @@ def summary(
 ) -> str:
     sentences = [
         kind_sentence(kind, status_word),
-        template_sentence(decode_tree),
+        top_level_sentence(decode_tree),
         counted(count_nodes(decode_tree), "Data Object") + ".",
         flag_sentence(flags),
     ]
@@ -75,12 +79,20 @@ def kind_sentence(kind: str, status_word: dict | None) -> str:
     )
 
 
-def template_sentence(decode_tree: list[dict]) -> str:
+def top_level_sentence(decode_tree: list[dict]) -> str:
+    """Names the top-level Templates and any top-level Format 1 response."""
     templates = [node for node in decode_tree if is_template(node["tag"])]
+    format_1_nodes = [node for node in decode_tree if node["tag"] == FORMAT_1_TAG]
+    format_1_sentence = (
+        f"{format_1_nodes[0]['entry'].name} ({FORMAT_1_TAG})."
+        if format_1_nodes
+        else None
+    )
     if not templates:
-        return "No top-level Template."
+        return format_1_sentence or "No top-level Template."
     label = "Top-level Template" if len(templates) == 1 else "Top-level Templates"
-    return f"{label}: " + ", ".join(tag_and_name(node) for node in templates) + "."
+    sentence = f"{label}: " + ", ".join(tag_and_name(node) for node in templates) + "."
+    return f"{sentence} {format_1_sentence}" if format_1_sentence else sentence
 
 
 def flag_sentence(flags: list[dict]) -> str:
