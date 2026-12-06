@@ -3,25 +3,33 @@
     "note": "Process completed: the command succeeded.",
     "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
   },
+  "6100": {
+    "note": "256 more response bytes are waiting (SW2 00 means 256): on a T=0 link the terminal fetches them with GET RESPONSE. This is a transport step the terminal handles, not the command's final outcome.",
+    "source": "ISO/IEC 7816-3:2006, 12.2.6; EMV Book 1 v4.3 (EMVCo), 9.3.1.2 (in 9.3.1 Transportation of C-APDUs and R-APDUs by T=0)"
+  },
   "61xx": {
-    "note": "Process completed, and SW2 more bytes are waiting: fetch them with GET RESPONSE.",
-    "source": "EMV Book 1 v4.4 (EMVCo), 9.3.1 Transportation of C-APDUs and R-APDUs by T=0"
+    "note": "SW2 more response bytes are waiting: on a T=0 link the terminal fetches them with GET RESPONSE. This is a transport step the terminal handles, not the command's final outcome.",
+    "source": "EMV Book 1 v4.3 (EMVCo), 9.3.1.2 (in 9.3.1 Transportation of C-APDUs and R-APDUs by T=0)"
   },
   "6283": {
-    "note": "Selected file invalidated: the application is blocked.",
-    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+    "note": "Selected file invalidated (for example, after SELECT the application is blocked).",
+    "source": "EMV Book 3 v4.3 (EMVCo), 6.3.5 Coding of the Status Bytes, Table 4"
   },
   "6300": {
     "note": "Authentication failed.",
     "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
   },
   "63Cx": {
-    "note": "Authentication failed, and SW2's low digit is a counter; after a VERIFY it is the number of PIN tries left.",
-    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+    "note": "Counter in SW2's low digit (for example, after VERIFY it is the number of PIN tries left).",
+    "source": "EMV Book 3 v4.3 (EMVCo), 6.3.5 Coding of the Status Bytes, Table 4"
+  },
+  "6700": {
+    "note": "Wrong length: the card rejected the length the command gave.",
+    "source": "Oracle Java Card 3.2 API, javacard.framework.ISO7816.SW_WRONG_LENGTH (corroborates the ISO/IEC 7816-4 interindustry meaning; ISO/IEC 7816-4 itself not checked)"
   },
   "6983": {
-    "note": "Authentication method blocked: the PIN try limit was reached.",
-    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
+    "note": "Authentication method blocked (for example, after VERIFY the PIN try limit was reached).",
+    "source": "EMV Book 3 v4.3 (EMVCo), 6.3.5 Coding of the Status Bytes, Table 4"
   },
   "6984": {
     "note": "Referenced data invalidated.",
@@ -43,12 +51,32 @@
     "note": "Record not found.",
     "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
   },
+  "6A86": {
+    "note": "Incorrect P1 or P2: the card rejected the command's parameter bytes P1 and P2.",
+    "source": "Oracle Java Card 3.2 API, javacard.framework.ISO7816.SW_INCORRECT_P1P2 (corroborates the ISO/IEC 7816-4 interindustry meaning; ISO/IEC 7816-4 itself not checked)"
+  },
   "6A88": {
     "note": "Referenced data (data objects) not found.",
     "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes"
   },
+  "6C00": {
+    "note": "Wrong length Le: on a T=0 link the terminal sends the command again with Le set to 00, which means 256, the exact number of bytes available. This is a transport step the terminal handles, not the command's final outcome.",
+    "source": "ISO/IEC 7816-3:2006, 12.2.6; EMV Book 1 v4.3 (EMVCo), 9.3.1.2 (in 9.3.1 Transportation of C-APDUs and R-APDUs by T=0)"
+  },
   "6Cxx": {
-    "note": "Wrong length Le: send the command again with Le set to SW2 (the exact number of bytes available).",
-    "source": "EMV Book 1 v4.4 (EMVCo), 9.3.1 Transportation of C-APDUs and R-APDUs by T=0"
+    "note": "Wrong length Le: on a T=0 link the terminal sends the command again with Le set to SW2, the exact number of bytes available. This is a transport step the terminal handles, not the command's final outcome.",
+    "source": "EMV Book 1 v4.3 (EMVCo), 9.3.1.2 (in 9.3.1 Transportation of C-APDUs and R-APDUs by T=0)"
+  },
+  "6D00": {
+    "note": "Instruction not supported: the card does not support the command's instruction byte (INS).",
+    "source": "Oracle Java Card 3.2 API, javacard.framework.ISO7816.SW_INS_NOT_SUPPORTED (corroborates the ISO/IEC 7816-4 interindustry meaning; ISO/IEC 7816-4 itself not checked)"
+  },
+  "6E00": {
+    "note": "Class not supported: the card does not support the command's class byte (CLA).",
+    "source": "Oracle Java Card 3.2 API, javacard.framework.ISO7816.SW_CLA_NOT_SUPPORTED (corroborates the ISO/IEC 7816-4 interindustry meaning; ISO/IEC 7816-4 itself not checked)"
+  },
+  "6F00": {
+    "note": "No precise diagnosis: the command failed and the card gave no more specific reason.",
+    "source": "Oracle Java Card 3.2 API, javacard.framework.ISO7816.SW_UNKNOWN (corroborates the ISO/IEC 7816-4 interindustry meaning; ISO/IEC 7816-4 itself not checked)"
   }
 }
