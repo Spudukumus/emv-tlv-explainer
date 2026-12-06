@@ -73,6 +73,7 @@
   button.example { background: transparent; color: var(--accent); margin: 0 0.5rem 0.5rem 0; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   fieldset { border: 0; padding: 0; margin: 1.5rem 0 0; }
+  fieldset#triggers { margin: 0; }
   legend { font-weight: 600; padding: 0; margin-bottom: 0.5rem; }
   .error { color: var(--error); font-weight: 600; }
   .panel { background: var(--panel); border-radius: 0.35rem; padding: 0.75rem 1rem; }
@@ -111,13 +112,15 @@
       <option value="response">Card Response (ends in a 2-byte Status Word)</option>
     </select>
 
-    <div>
-      <button id="submit" type="submit">Explain</button>
-    </div>
+    <fieldset id="triggers">
+      <div>
+        <button id="submit" type="submit">Explain</button>
+      </div>
 
-    <fieldset>
-      <legend>Or load a synthetic example</legend>
-      <div id="example-buttons"></div>
+      <fieldset>
+        <legend>Or load a synthetic example</legend>
+        <div id="example-buttons"></div>
+      </fieldset>
     </fieldset>
   </form>
 
@@ -151,6 +154,7 @@
   var form = document.getElementById("explain-form");
   var hexInput = document.getElementById("hex");
   var kindInput = document.getElementById("kind");
+  var triggers = document.getElementById("triggers");
   var submitButton = document.getElementById("submit");
   var errorBox = document.getElementById("error");
   var results = document.getElementById("results");
@@ -258,11 +262,17 @@
     treeBox.replaceChildren(element("ul", {"class": "tree"}, tree.map(treeNode)));
   }
 
+  // Only the latest submission may touch the page: an /explain reply that
+  // arrives after a newer submission started is ignored, its reset included.
+  var latestSubmission = 0;
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
+    var submission = ++latestSubmission;
+    function isLatest() { return submission === latestSubmission; }
     errorBox.hidden = true;
     summaryLive.textContent = "";
-    submitButton.disabled = true;
+    triggers.disabled = true;
     submitButton.textContent = "Explaining…";
 
     fetch("/explain", {
@@ -271,6 +281,7 @@
       body: JSON.stringify({hex: hexInput.value, kind: kindInput.value})
     }).then(function (response) {
       return response.json().then(function (body) {
+        if (!isLatest()) return;
         if (response.ok) {
           renderExplanation(body);
           renderTree(body.decode_tree);
@@ -288,10 +299,12 @@
         }
       });
     }).catch(function () {
+      if (!isLatest()) return;
       results.hidden = true;
       showError("The service could not be reached. Try again.");
     }).finally(function () {
-      submitButton.disabled = false;
+      if (!isLatest()) return;
+      triggers.disabled = false;
       submitButton.textContent = "Explain";
     });
   });
