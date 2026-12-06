@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, field_validator, model_validator
 
 from emv_tlv_explainer import explanation
+from emv_tlv_explainer.contract import ErrorResponse, ExplainResponse
 from emv_tlv_explainer.flag_catalogue import FLAG_CATALOGUE
 from emv_tlv_explainer.status_word_list import look_up_status_word
 from emv_tlv_explainer.tag_dictionary import TAG_DICTIONARY
@@ -146,7 +147,14 @@ def health():
 
 @app.post(
     "/explain",
-    responses={413: {"description": f"Request body over {MAX_BODY_BYTES} bytes"}},
+    response_model=ExplainResponse,
+    responses={
+        413: {
+            "model": ErrorResponse,
+            "description": f"Request body over {MAX_BODY_BYTES} bytes",
+        },
+        422: {"model": ErrorResponse, "description": "Rejected Input"},
+    },
 )
 def explain(request: ExplainRequest):
     data = bytes.fromhex(request.hex)

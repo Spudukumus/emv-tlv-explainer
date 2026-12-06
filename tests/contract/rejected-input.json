@@ -1,0 +1,1 @@
+{"detail":[{"type":"value_error","loc":["body","hex"],"msg":"Value error, hex contains a non-hex character"}]}
