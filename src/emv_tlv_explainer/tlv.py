@@ -102,13 +102,15 @@ def decode_card_response(data: bytes) -> Decoded:
 
 
 def _decode_with_headers(
-    data: bytes, base: int, flags: list[Flag]
+    data: bytes, base: int, flags: list[Flag], in_masked_subtree: bool = False
 ) -> tuple[list[tuple[str, DataObject]], Flag | None]:
     """Decode each Data Object along with the hex of its tag and length bytes.
 
     `base` is the offset of `data` within the whole input, so Flags carry
     absolute byte offsets. Flags that do not stop decoding are appended to
-    `flags`; the Flag that stops it is returned.
+    `flags`; the Flag that stops it is returned. `in_masked_subtree` masks
+    every primitive Data Object decoded, as inside a Proprietary Template that holds a
+    Luhn-valid digit run.
     """
     objects = []
     i = 0
@@ -144,8 +146,12 @@ def _decode_with_headers(
         i += length
         tag_hex = tag.hex().upper()
         if tag[0] & CONSTRUCTED:
+            # ADR-0010: a Proprietary Template's whole raw value is checked,
+            # undecodable bytes included; if it holds a Luhn-valid digit run,
+            # every Data Object inside it is masked.
+            masks_subtree = in_masked_subtree or is_sensitive(tag_hex, value.hex().upper())
             children_with_headers, flag = _decode_with_headers(
-                value, base + value_offset, flags
+                value, base + value_offset, flags, masks_subtree
             )
             children = [child for _, child in children_with_headers]
             # A Template's value shows its children's masked values, never raw
@@ -160,7 +166,7 @@ def _decode_with_headers(
             flag = None
             children = []
             value_hex = value.hex().upper()
-            masked = is_sensitive(tag_hex, value_hex)
+            masked = in_masked_subtree or is_sensitive(tag_hex, value_hex)
             if masked:
                 value_hex = mask(value_hex)
             interpretation = None

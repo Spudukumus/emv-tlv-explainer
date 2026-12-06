@@ -1076,3 +1076,182 @@ def test_a_data_object_note_states_its_tag_as_emv_defines_it(hex_, note):
     [item] = explain_one(hex_)["explanation"]["data_objects"]
 
     assert item["note"] == note
+
+
+def luhn_complete(prefix: str) -> str:
+    """A test-only PAN: the prefix with its Luhn check digit appended."""
+    total = 0
+    for position, digit in enumerate(reversed(prefix)):
+        n = int(digit) * (1 if position % 2 else 2)
+        total += n - 9 if n > 9 else n
+    return prefix + str(-total % 10)
+
+
+# Generated, test-only cardholder data for Proprietary Template sweeps (ADR-0010).
+TEST_PAN = luhn_complete("999912345678901")
+
+
+def assert_no_digit_sequence_leaks(pan: str, response, caplog) -> None:
+    for sequence in digit_sequences(pan):
+        assert sequence not in response.text
+        assert sequence not in caplog.text
+
+
+def test_a_packed_pan_inside_a_known_child_of_a_proprietary_template_is_masked(
+    caplog,
+):
+    caplog.set_level(logging.DEBUG)
+    child = encode_data_object("9F10", "AB" + TEST_PAN + "FF")
+    template_hex = encode_data_object("FF01", child)
+
+    response = client.post("/explain", json={"hex": template_hex, "kind": "tlv"})
+
+    assert response.status_code == 200
+    template = response.json()["decode_tree"][0]
+    node = template["children"][0]
+    assert node["tag"] == "9F10"
+    assert node["masked"] is True
+    assert node["value"] == "X" * 20
+    assert template["masked"] is False
+    assert template["value"] == "9F100A" + "X" * 20
+    assert_no_digit_sequence_leaks(TEST_PAN, response, caplog)
+
+
+def in_groups_of_four(digits: str, separator: str) -> str:
+    return separator.join(digits[i : i + 4] for i in range(0, len(digits), 4))
+
+
+ASCII_PANS = {
+    "plain": TEST_PAN,
+    "dashes": in_groups_of_four(TEST_PAN, "-"),
+    "spaces": in_groups_of_four(TEST_PAN, " "),
+}
+
+
+@pytest.mark.parametrize("text", ASCII_PANS.values(), ids=ASCII_PANS.keys())
+def test_an_ascii_pan_in_a_proprietary_tag_is_masked(text, caplog):
+    caplog.set_level(logging.DEBUG)
+    value = ascii_hex(f"ID:{text};")
+
+    response = client.post(
+        "/explain", json={"hex": encode_data_object("DF01", value), "kind": "tlv"}
+    )
+
+    node = response.json()["decode_tree"][0]
+    assert (node["tag"], node["masked"]) == ("DF01", True)
+    assert node["value"] == "X" * len(value)
+    assert_no_digit_sequence_leaks(TEST_PAN, response, caplog)
+
+
+@pytest.mark.parametrize("text", ASCII_PANS.values(), ids=ASCII_PANS.keys())
+def test_an_ascii_pan_inside_a_proprietary_template_is_masked(text, caplog):
+    caplog.set_level(logging.DEBUG)
+    # The PAN straddles two known children, so no single leaf holds it.
+    half = len(text) // 2
+    children = encode_data_object("9F10", ascii_hex(text[:half])) + encode_data_object(
+        "50", ascii_hex(text[half:])
+    )
+
+    response = client.post(
+        "/explain",
+        json={"hex": encode_data_object("FF01", children), "kind": "tlv"},
+    )
+
+    template = response.json()["decode_tree"][0]
+    assert [(c["tag"], c["masked"]) for c in template["children"]] == [
+        ("9F10", True),
+        ("50", True),
+    ]
+    assert "X" * 2 * half in template["value"]
+    assert_no_digit_sequence_leaks(TEST_PAN, response, caplog)
+
+
+def test_a_proprietary_template_inside_a_known_template_masks_its_subtree(caplog):
+    caplog.set_level(logging.DEBUG)
+    child = encode_data_object("9F10", "AB" + TEST_PAN + "FF")
+    record = encode_data_object("70", encode_data_object("FF01", child))
+
+    response = client.post("/explain", json={"hex": record, "kind": "tlv"})
+
+    record_node = response.json()["decode_tree"][0]
+    node = record_node["children"][0]["children"][0]
+    assert (node["tag"], node["masked"]) == ("9F10", True)
+    assert record_node["value"] == "FF010D" + "9F100A" + "X" * 20
+    assert_no_digit_sequence_leaks(TEST_PAN, response, caplog)
+
+
+def test_a_pan_in_the_undecoded_tail_of_a_proprietary_template_masks_its_children(
+    caplog,
+):
+    caplog.set_level(logging.DEBUG)
+    # DF02's length overruns the Template, so the PAN after it never decodes.
+    children = encode_data_object("50", ascii_hex("VISA")) + "DF0230" + TEST_PAN
+    template_hex = encode_data_object("FF01", children)
+
+    response = client.post("/explain", json={"hex": template_hex, "kind": "tlv"})
+
+    body = response.json()
+    template = body["decode_tree"][0]
+    node = template["children"][0]
+    assert (node["tag"], node["masked"], node["value"]) == ("50", True, "X" * 8)
+    assert [flag["code"] for flag in body["flags"]] == ["length-overruns-data"]
+    assert_no_digit_sequence_leaks(TEST_PAN, response, caplog)
+
+
+def test_a_proprietary_template_with_no_luhn_run_is_left_unmasked():
+    # Chosen so no 12-19 digit window of the raw Template value is Luhn-valid.
+    tvr = encode_data_object("95", "8000008000")
+    iad = encode_data_object("9F10", "ABCD")
+
+    body = explain_one(encode_data_object("FF01", tvr + iad))
+
+    template = body["decode_tree"][0]
+    assert [(c["tag"], c["masked"], c["value"]) for c in template["children"]] == [
+        ("95", False, "8000008000"),
+        ("9F10", False, "ABCD"),
+    ]
+    assert template["children"][0]["interpretation"] is not None
+    assert [flag["code"] for flag in body["flags"]] == [
+        "offline-data-authentication-not-performed"
+    ]
+
+
+def test_a_tvr_beside_a_pan_in_a_proprietary_template_loses_its_interpretation():
+    tvr = encode_data_object("95", "8000000000")
+    pan = encode_data_object("9F10", "AB" + TEST_PAN + "FF")
+
+    body = explain_one(encode_data_object("FF01", tvr + pan))
+
+    node = body["decode_tree"][0]["children"][0]
+    assert (node["tag"], node["masked"], node["value"]) == ("95", True, "X" * 10)
+    assert node["interpretation"] is None
+    assert body["flags"] == []
+
+
+def test_a_pan_masks_only_the_proprietary_template_that_holds_it():
+    holding = encode_data_object("FF01", encode_data_object("9F10", TEST_PAN))
+    # Chosen so no 12-19 digit window of FF02's raw value is Luhn-valid.
+    clean = encode_data_object("FF02", encode_data_object("95", "8000008000"))
+
+    body = explain_one(encode_data_object("70", holding + clean))
+
+    _, clean_node = body["decode_tree"][0]["children"]
+    tvr = clean_node["children"][0]
+    assert (tvr["tag"], tvr["masked"], tvr["value"]) == ("95", False, "8000008000")
+    assert tvr["interpretation"] is not None
+    assert [flag["code"] for flag in body["flags"]] == [
+        "offline-data-authentication-not-performed"
+    ]
+
+
+def test_structural_flags_still_fire_inside_a_masked_proprietary_template():
+    # The TVR is 4 bytes, not 5: a structural Flag, whatever the masking.
+    short_tvr = encode_data_object("95", "80000000")
+    pan = encode_data_object("9F10", TEST_PAN)
+
+    body = explain_one(encode_data_object("FF01", short_tvr + pan))
+
+    assert body["decode_tree"][0]["children"][0]["masked"] is True
+    assert [flag["code"] for flag in body["flags"]] == [
+        "value-length-wrong-for-format"
+    ]
