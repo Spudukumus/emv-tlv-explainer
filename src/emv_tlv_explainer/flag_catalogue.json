@@ -73,5 +73,10 @@
     "severity": "warning",
     "note": "The Cardholder Verification Method (CVM) shown in these CVM Results failed, for example a wrong PIN. The CV Rule in the card's CVM List says whether the terminal then tries the next CVM or cardholder verification fails as a whole.",
     "source": "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; EMV Book 3 v4.4 (EMVCo), Annex C3 Cardholder Verification Rule Format"
+  },
+  "nesting-too-deep": {
+    "severity": "error",
+    "note": "This Template nests too deep to decode. A Template's value holds further Data Objects, which may be Templates themselves, and this service decodes up to 32 levels of them. The children of this Template would sit at level 33, so decoding stops here and nothing inside or after it is shown.",
+    "source": "EMV Book 3 v4.4 (EMVCo), Annex B Rules for BER-TLV Data Objects; ADR-0011 (this repository)"
   }
 }

@@ -1,4 +1,5 @@
 import pytest
+from nested_tlv import nested_hex
 
 from emv_tlv_explainer.tlv import DataObject, Flag, decode
 
@@ -138,3 +139,39 @@ def test_a_bad_long_form_length_stops_decoding_with_a_flag_at_the_length(hex_):
 
     assert decoded.tree == [APPLICATION_LABEL]
     assert decoded.flags == [Flag(code="bad-long-form-length", offset=7)]
+
+
+
+def depth(tree: list[DataObject]) -> int:
+    return max((1 + depth(node.children) for node in tree), default=0)
+
+
+def test_nesting_of_exactly_32_levels_decodes_cleanly():
+    decoded = decode(bytes.fromhex(nested_hex(32)))
+
+    assert decoded.flags == []
+    assert depth(decoded.tree) == 32
+
+
+def test_nesting_of_33_levels_stops_at_the_template_holding_depth_33():
+    # The Application Label is 5 bytes and each E0 header 2, so the 32nd
+    # Template's tag byte sits at 5 + 31 * 2 = 67.
+    decoded = decode(bytes.fromhex("5003414243" + nested_hex(33)))
+
+    assert decoded.flags == [Flag(code="nesting-too-deep", offset=67)]
+    assert decoded.tree[0] == APPLICATION_LABEL
+    assert depth(decoded.tree) == 32
+    node = decoded.tree[1]
+    for _ in range(31):
+        [node] = node.children
+    assert (node.tag, node.children, node.value) == ("E0", [], "")
+
+
+def test_several_hundred_levels_of_nesting_stop_at_depth_32_without_failing():
+    hex_ = nested_hex(600)
+    assert len(hex_) // 2 <= 4096
+
+    decoded = decode(bytes.fromhex(hex_))
+
+    assert [flag.code for flag in decoded.flags] == ["nesting-too-deep"]
+    assert depth(decoded.tree) == 32

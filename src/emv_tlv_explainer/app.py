@@ -22,6 +22,66 @@ from emv_tlv_explainer.tlv import (
 
 app = FastAPI()
 
+# ADR-0011: a body over 64 KiB is refused before JSON parsing. That leaves room
+# for whitespace-formatted 4 KiB input.
+MAX_BODY_BYTES = 65_536
+BODY_TOO_LARGE = {
+    "detail": [
+        {
+            "type": "body_too_large",
+            "loc": ["body"],
+            "msg": f"request body is over {MAX_BODY_BYTES} bytes",
+        }
+    ]
+}
+
+
+class RequestBodyLimit:
+    """ASGI middleware refusing a request body over MAX_BODY_BYTES with 413.
+
+    It reads the body, whether or not Content-Length announces it, and stops at
+    the first byte over the limit; a body within it is replayed to the app. The
+    413 never echoes the body, and nothing about it is logged.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        headers = dict(scope["headers"])
+        content_length = headers.get(b"content-length", b"")
+        if content_length.isdigit() and int(content_length) > MAX_BODY_BYTES:
+            await self.refuse(scope, receive, send)
+            return
+        messages = []
+        size = 0
+        more_body = True
+        while more_body:
+            message = await receive()
+            messages.append(message)
+            if message["type"] != "http.request":
+                break
+            size += len(message.get("body", b""))
+            if size > MAX_BODY_BYTES:
+                await self.refuse(scope, receive, send)
+                return
+            more_body = message.get("more_body", False)
+
+        async def replay():
+            return messages.pop(0) if messages else await receive()
+
+        await self.app(scope, replay, send)
+
+    async def refuse(self, scope, receive, send):
+        response = JSONResponse(status_code=413, content=BODY_TOO_LARGE)
+        await response(scope, receive, send)
+
+
+app.add_middleware(RequestBodyLimit)
+
 # Metadata only: the input is never logged, masked or not (ADR-0001).
 log = logging.getLogger("emv_tlv_explainer")
 # uvicorn configures only its own loggers, and Container Apps collects only
@@ -84,7 +144,10 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/explain")
+@app.post(
+    "/explain",
+    responses={413: {"description": f"Request body over {MAX_BODY_BYTES} bytes"}},
+)
 def explain(request: ExplainRequest):
     data = bytes.fromhex(request.hex)
     if request.kind == "response":

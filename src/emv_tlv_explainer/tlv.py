@@ -16,6 +16,9 @@ MORE_TAG_BYTES = 0x80  # subsequent tag byte: another tag byte follows
 LONG_FORM_LENGTH = 0x80  # first length byte: the low bits count the length bytes
 # EMV Book 3 Annex B: a length field is at most 3 bytes (81 xx or 82 xx xx).
 MAX_SUBSEQUENT_LENGTH_BYTES = 2
+# ADR-0011: top-level Data Objects sit at depth 1, and none may sit deeper than
+# 32. This bounds every recursive walk of the Decode Tree.
+MAX_NESTING_DEPTH = 32
 
 
 @dataclass
@@ -48,6 +51,7 @@ class FlagCode(StrEnum):
     ISSUER_AUTHENTICATION_FAILED = "issuer-authentication-failed"
     CRYPTOGRAM_AAC_DECLINED = "cryptogram-aac-declined"
     CVM_FAILED = "cvm-failed"
+    NESTING_TOO_DEEP = "nesting-too-deep"
 
 
 @dataclass
@@ -102,7 +106,11 @@ def decode_card_response(data: bytes) -> Decoded:
 
 
 def _decode_with_headers(
-    data: bytes, base: int, flags: list[Flag], in_masked_subtree: bool = False
+    data: bytes,
+    base: int,
+    flags: list[Flag],
+    in_masked_subtree: bool = False,
+    depth: int = 1,
 ) -> tuple[list[tuple[str, DataObject]], Flag | None]:
     """Decode each Data Object along with the hex of its tag and length bytes.
 
@@ -110,7 +118,9 @@ def _decode_with_headers(
     absolute byte offsets. Flags that do not stop decoding are appended to
     `flags`; the Flag that stops it is returned. `in_masked_subtree` masks
     every primitive Data Object decoded, as inside a Proprietary Template that holds a
-    Luhn-valid digit run.
+    Luhn-valid digit run. `depth` is the depth of the Data Objects in `data`: a
+    Template there whose children would sit deeper than MAX_NESTING_DEPTH stops
+    decoding, kept with no children.
     """
     objects = []
     i = 0
@@ -146,13 +156,18 @@ def _decode_with_headers(
         i += length
         tag_hex = tag.hex().upper()
         if tag[0] & CONSTRUCTED:
-            # ADR-0010: a Proprietary Template's whole raw value is checked,
-            # undecodable bytes included; if it holds a Luhn-valid digit run,
-            # every Data Object inside it is masked.
-            masks_subtree = in_masked_subtree or is_sensitive(tag_hex, value.hex().upper())
-            children_with_headers, flag = _decode_with_headers(
-                value, base + value_offset, flags, masks_subtree
-            )
+            if value and depth == MAX_NESTING_DEPTH:
+                # ADR-0011: its children would sit too deep, so none decode.
+                children_with_headers = []
+                flag = Flag(FlagCode.NESTING_TOO_DEEP, base + start)
+            else:
+                # ADR-0010: a Proprietary Template's whole raw value is checked,
+                # undecodable bytes included; if it holds a Luhn-valid digit run,
+                # every Data Object inside it is masked.
+                masks_subtree = in_masked_subtree or is_sensitive(tag_hex, value.hex().upper())
+                children_with_headers, flag = _decode_with_headers(
+                    value, base + value_offset, flags, masks_subtree, depth + 1
+                )
             children = [child for _, child in children_with_headers]
             # A Template's value shows its children's masked values, never raw
             # ones, and never bytes that failed to decode.
