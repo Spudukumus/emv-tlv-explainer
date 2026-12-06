@@ -25,11 +25,11 @@ The caller's statement of what a submission is: `tlv` (TLV Data) or `response` (
 _Avoid_: Type, format, mode
 
 **Malformed Input**:
-Valid hex that fails TLV decoding; it still yields a partial Decode Tree with a structural Flag, and is still explained.
+Valid hex that fails TLV decoding, including nesting deeper than 32 levels; it still yields a partial Decode Tree with a structural Flag, and is still explained.
 _Avoid_: Invalid input, bad data
 
 **Rejected Input**:
-A submission that cannot be decoded at all (empty, non-hex, an odd number of hex digits, more than 4 KiB of decoded bytes, or a Card Response shorter than its 2-byte Status Word); it gets a 422 and no Decode Tree.
+A submission that cannot be decoded at all (empty, non-hex, an odd number of hex digits, more than 4 KiB of decoded bytes, or a Card Response shorter than its 2-byte Status Word); it gets a 422 and no Decode Tree. A request body over 64 KiB is refused with a 413 before it is read.
 _Avoid_: Invalid input, error input
 
 ## Structure
@@ -64,7 +64,7 @@ A rule-based finding the parser attaches to the Decode Tree: structural (e.g. a 
 ## Protection
 
 **Sensitive Tag**:
-A tag whose value is cardholder data, marked `sensitive: true` in the Tag Dictionary: `5A`, `56`, `57`, `5F20`, `5F24`, `5F25`, `5F30`, `9F0B`, `9F1F`, `9F20`, `9F6B`. Any Proprietary Tag whose value contains a Luhn-valid digit run is treated as one too.
+A tag whose value is cardholder data, marked `sensitive: true` in the Tag Dictionary: `5A`, `56`, `57`, `5F20`, `5F24`, `5F25`, `5F30`, `9F0B`, `9F1F`, `9F20`, `9F6B`. Any Proprietary Tag whose value contains a Luhn-valid digit run, as packed digits or ASCII, is treated as one too; for a Proprietary Template, every Data Object inside it is then masked.
 _Avoid_: PII tag, secret tag
 
 **Masking**:
