@@ -133,6 +133,36 @@
           "05": {
             "note": "enciphered PIN verified by the card, and signature (paper)."
           },
+          "06": {
+            "note": "facial biometric verified offline by the card."
+          },
+          "07": {
+            "note": "facial biometric verified online."
+          },
+          "08": {
+            "note": "finger biometric verified offline by the card."
+          },
+          "09": {
+            "note": "finger biometric verified online."
+          },
+          "0A": {
+            "note": "palm biometric verified offline by the card."
+          },
+          "0B": {
+            "note": "palm biometric verified online."
+          },
+          "0C": {
+            "note": "iris biometric verified offline by the card."
+          },
+          "0D": {
+            "note": "iris biometric verified online."
+          },
+          "0E": {
+            "note": "voice biometric verified offline by the card."
+          },
+          "0F": {
+            "note": "voice biometric verified online."
+          },
           "1E": {
             "note": "signature (paper)."
           },
