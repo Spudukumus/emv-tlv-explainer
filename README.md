@@ -27,6 +27,7 @@ Open the [live app](https://emv-tlv-explainer.salmondune-3eeca87f.swedencentral.
 Things a client should know:
 
 - **Check `flags`, not just the status code.** Malformed Input still gets a 200, with a partial Decode Tree and a structural Flag (ADR-0007). Every `error` Flag is structural, so the input decoded in full only when no Flag has severity `error`.
+- **`length` is the length as encoded in the input; don't compute it from `value`.** A Template's `value` shows its decoded children (masked where needed) and leaves out `00` padding and any bytes that were not decoded, so it can be shorter than `length` bytes.
 - **Flag `code` values are stable identifiers.** Match on `code`, not on `note`, whose wording may change.
 - **`summary` moved.** The top-level `summary` field was removed (#25). It is now `explanation.summary`.
 
