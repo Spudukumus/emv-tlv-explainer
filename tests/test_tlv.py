@@ -146,6 +146,13 @@ def depth(tree: list[DataObject]) -> int:
     return max((1 + depth(node.children) for node in tree), default=0)
 
 
+def deepest_in_chain(tree: list[DataObject]) -> DataObject:
+    [node] = tree
+    while node.children:
+        [node] = node.children
+    return node
+
+
 def test_nesting_of_exactly_32_levels_decodes_cleanly():
     decoded = decode(bytes.fromhex(nested_hex(32)))
 
@@ -161,9 +168,7 @@ def test_nesting_of_33_levels_stops_at_the_template_holding_depth_33():
     assert decoded.flags == [Flag(code="nesting-too-deep", offset=67)]
     assert decoded.tree[0] == APPLICATION_LABEL
     assert depth(decoded.tree) == 32
-    node = decoded.tree[1]
-    for _ in range(31):
-        [node] = node.children
+    node = deepest_in_chain(decoded.tree[1:])
     assert (node.tag, node.children, node.value) == ("E0", [], "")
 
 
@@ -175,6 +180,30 @@ def test_several_hundred_levels_of_nesting_stop_at_depth_32_without_failing():
 
     assert [flag.code for flag in decoded.flags] == ["nesting-too-deep"]
     assert depth(decoded.tree) == 32
+
+
+@pytest.mark.parametrize(
+    "template", ["E100", "E10100", "E103000000"], ids=["empty", "one-00", "three-00s"]
+)
+def test_a_depth_32_template_holding_only_00_padding_decodes_without_a_flag(template):
+    decoded = decode(bytes.fromhex(nested_hex(32, leaf=template)))
+
+    assert decoded.flags == []
+    assert depth(decoded.tree) == 32
+    node = deepest_in_chain(decoded.tree)
+    assert (node.tag, node.children, node.value) == ("E1", [], "")
+
+
+@pytest.mark.parametrize(
+    "template", ["E1035A0100", "E104005A0100"], ids=["child", "00-then-child"]
+)
+def test_a_depth_32_template_holding_a_data_object_still_stops_decoding(template):
+    # Each E0 header is 2 bytes, so the depth-32 Template's tag sits at 31 * 2 = 62.
+    decoded = decode(bytes.fromhex(nested_hex(32, leaf=template)))
+
+    assert decoded.flags == [Flag(code="nesting-too-deep", offset=62)]
+    node = deepest_in_chain(decoded.tree)
+    assert (node.tag, node.children, node.value) == ("E1", [], "")
 
 
 def test_00_padding_around_a_data_object_is_skipped():
