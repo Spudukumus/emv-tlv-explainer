@@ -938,6 +938,8 @@ def test_tvr_bits_raise_semantic_flags_at_the_byte_holding_them():
         ("4000000000", "offline-data-authentication-failed", 2),
         ("0800000000", "offline-data-authentication-failed", 2),
         ("0400000000", "offline-data-authentication-failed", 2),
+        # Byte 4 bit 1: XDA signature verification failed (EMV v4.4, issue #44).
+        ("0000000100", "offline-data-authentication-failed", 5),
         ("1000000000", "card-on-exception-file", 2),
         ("0040000000", "application-expired", 3),
         ("0000800000", "cardholder-verification-failed", 4),
@@ -954,6 +956,27 @@ def test_each_flagged_tvr_bit_raises_its_flag(tvr, code, offset):
 def test_unflagged_tvr_bits_raise_no_flag():
     # Byte 4 bit 8: over the floor limit, routine and not worth a Flag.
     assert explain_one("95050000008000")["flags"] == []
+
+
+# Issue #44 decided that of the TVR bits new in EMV v4.4, only XDA signature
+# verification failed raises a Flag, as the other offline data authentication
+# failures (SDA, DDA, CDA) do. The others get a Note and no Flag.
+@pytest.mark.parametrize(
+    "tvr",
+    [
+        "0100000000",  # byte 1 bit 1: XDA selected
+        "0002000000",  # byte 2 bit 2: biometric performed and successful
+        "0001000000",  # byte 2 bit 1: biometric template format not supported
+        "0000020000",  # byte 3 bit 2: biometric capture device not working
+        "0000010000",  # byte 3 bit 1: biometric subtype entry bypassed
+        "0000000400",  # byte 4 bit 3: Biometric Try Limit exceeded
+        "0000000200",  # byte 4 bit 2: selected Biometric Type not supported
+        "0000000004",  # byte 5 bit 3: CA ECC key missing
+        "0000000002",  # byte 5 bit 2: ECC key recovery failed
+    ],
+)
+def test_tvr_bits_new_in_v4_4_raise_no_flag_except_xda_failed(tvr):
+    assert explain_one("9505" + tvr)["flags"] == []
 
 
 def test_a_value_of_the_wrong_length_is_flagged_and_never_interpreted():
