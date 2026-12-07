@@ -12,3 +12,4 @@ build/
 .idea/
 .vscode/
 *.stackdump
+node_modules/
