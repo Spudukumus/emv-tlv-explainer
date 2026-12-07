@@ -1,0 +1,15 @@
+{
+  "name": "emv-tlv-explainer-page-tests",
+  "private": true,
+  "description": "Runs the demo page's inline script under jsdom.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"tests/js/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "jsdom": "31.0.1"
+  }
+}

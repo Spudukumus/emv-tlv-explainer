@@ -10,7 +10,7 @@ client = TestClient(app)
 
 class PageParser(HTMLParser):
     """Collects each element's attributes and enclosing fieldsets by id, labels'
-    targets, the examples and the page script."""
+    targets and the examples."""
 
     def __init__(self):
         super().__init__()
@@ -19,9 +19,8 @@ class PageParser(HTMLParser):
         self.label_targets: set[str] = set()
         self.options: list[str] = []
         self._open_elements: list[tuple[str, str | None]] = []
-        self._in_script: str | None = None  # the open script's id, "" if it has none
+        self._in_script: str | None = None  # the open script's id
         self.examples_json = ""
-        self.script = ""
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
@@ -37,7 +36,7 @@ class PageParser(HTMLParser):
         if tag == "option":
             self.options.append(attributes.get("value"))
         if tag == "script":
-            self._in_script = attributes.get("id", "")
+            self._in_script = attributes.get("id")
         self._open_elements.append((tag, attributes.get("id")))
 
     def handle_endtag(self, tag):
@@ -49,8 +48,6 @@ class PageParser(HTMLParser):
     def handle_data(self, data):
         if self._in_script == "examples":
             self.examples_json += data
-        elif self._in_script == "":
-            self.script += data
 
 
 def parsed_page() -> PageParser:
@@ -99,14 +96,14 @@ def test_every_example_on_the_page_is_explained_by_the_service():
             assert errors == [], example
 
 
-def test_a_pending_submission_disables_explain_and_example_buttons_not_inputs():
+def test_the_triggers_fieldset_holds_explain_and_example_buttons_not_inputs():
     page = parsed_page()
 
     # A disabled fieldset disables every button in it, including the example
-    # buttons the script creates later inside #example-buttons.
+    # buttons the script creates later inside #example-buttons. What the
+    # script does with it while a submission is pending is run for real in
+    # tests/js/stale_responses.test.mjs.
     assert "triggers" in page.fieldsets_around["submit"]
     assert "triggers" in page.fieldsets_around["example-buttons"]
     assert "triggers" not in page.fieldsets_around["hex"]
     assert "triggers" not in page.fieldsets_around["kind"]
-    assert "triggers.disabled = true" in page.script
-    assert "triggers.disabled = false" in page.script

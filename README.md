@@ -33,6 +33,25 @@ Things a client should know:
 
 The app scales to zero when idle, so the first visit after a quiet spell takes about 20 seconds while it starts; after that it responds straight away.
 
+## Running the tests
+
+The service is tested with pytest:
+
+```sh
+python -m pip install -e ".[dev]"
+ruff check .
+pytest
+```
+
+The demo page's inline script is run for real under jsdom, which needs Node 24:
+
+```sh
+npm ci
+npm test
+```
+
+CI runs both.
+
 ## Running costs
 
 The demo is kept free (ADR-0009). The budget alert, Log Analytics (off) and scale-to-zero setup are in [docs/cost-guardrails.md](docs/cost-guardrails.md).
