@@ -126,21 +126,40 @@ def test_every_flag_an_interpretation_raises_is_in_the_flag_catalogue(tag):
         ),
         # Book 4 Annex A4 Table 33, p. 115: byte 1 '3F' if no CVM is performed.
         ("9F34", "3F0000", "CVM performed: no CVM performed."),
+        # Book 3 Annex C3 Table 43, p. 175: CVM codes 000001 to 000101 are the
+        # PIN methods: plaintext PIN verification performed by ICC (with or
+        # without signature), enciphered PIN verified online, and enciphered
+        # PIN verification performed by ICC (with or without signature). The
+        # Note names the method only; byte 3 says how it went (issue #58).
+        ("9F34", "010000", "CVM performed: plaintext PIN verification by the card."),
+        ("9F34", "020000", "CVM performed: online enciphered PIN verification."),
+        (
+            "9F34",
+            "030000",
+            "CVM performed: plaintext PIN verification by the card, and signature (paper).",
+        ),
+        ("9F34", "040000", "CVM performed: enciphered PIN verification by the card."),
+        (
+            "9F34",
+            "050000",
+            "CVM performed: enciphered PIN verification by the card, and signature (paper).",
+        ),
         # Book 3 Annex C3 Table 43, p. 175: CVM code 000110 is "Facial
-        # biometric verified offline (by ICC)" (new in v4.4, issue #50).
-        ("9F34", "060000", "CVM performed: facial biometric verified offline by the card."),
+        # biometric verified offline (by ICC)" (new in v4.4, issue #50),
+        # named as a method rather than an outcome (issue #58).
+        ("9F34", "060000", "CVM performed: offline facial biometric verification by the card."),
         # Book 3 Annex C3 Table 43, p. 175: CVM codes 000111 to 001111 are the
         # other biometric methods, each offline (by ICC) or online (new in
-        # v4.4, issue #50).
-        ("9F34", "070000", "CVM performed: facial biometric verified online."),
-        ("9F34", "080000", "CVM performed: finger biometric verified offline by the card."),
-        ("9F34", "090000", "CVM performed: finger biometric verified online."),
-        ("9F34", "0A0000", "CVM performed: palm biometric verified offline by the card."),
-        ("9F34", "0B0000", "CVM performed: palm biometric verified online."),
-        ("9F34", "0C0000", "CVM performed: iris biometric verified offline by the card."),
-        ("9F34", "0D0000", "CVM performed: iris biometric verified online."),
-        ("9F34", "0E0000", "CVM performed: voice biometric verified offline by the card."),
-        ("9F34", "0F0000", "CVM performed: voice biometric verified online."),
+        # v4.4, issue #50; named as methods, issue #58).
+        ("9F34", "070000", "CVM performed: online facial biometric verification."),
+        ("9F34", "080000", "CVM performed: offline finger biometric verification by the card."),
+        ("9F34", "090000", "CVM performed: online finger biometric verification."),
+        ("9F34", "0A0000", "CVM performed: offline palm biometric verification by the card."),
+        ("9F34", "0B0000", "CVM performed: online palm biometric verification."),
+        ("9F34", "0C0000", "CVM performed: offline iris biometric verification by the card."),
+        ("9F34", "0D0000", "CVM performed: online iris biometric verification."),
+        ("9F34", "0E0000", "CVM performed: offline voice biometric verification by the card."),
+        ("9F34", "0F0000", "CVM performed: online voice biometric verification."),
         # Book 3 Annex C3 Table 43, p. 176: 010000 to 011101 are still
         # reserved for future use in v4.4, so 10 stays unlisted (issue #50).
         ("9F34", "100000", "CVM performed: value 10 is not in our list."),
@@ -150,6 +169,19 @@ def test_meanings_match_the_v4_4_tables(tag, value, meaning):
     interpretation, _ = interpret(tag, value)
 
     assert meaning in interpretation.meanings
+
+
+# Byte 1 names the method; byte 3 alone carries the outcome (Book 4 Annex A4
+# Table 33, p. 115), so the method line must not change with the Result and
+# must not claim a verification succeeded (issue #58).
+@pytest.mark.parametrize("method", ["01", "06"])
+def test_cvm_method_line_does_not_depend_on_the_result(method):
+    failed, _ = interpret("9F34", f"{method}0301")
+    successful, _ = interpret("9F34", f"{method}0302")
+
+    assert failed.meanings[0] == successful.meanings[0]
+    assert "verified" not in failed.meanings[0]
+    assert failed.meanings[-1] != successful.meanings[-1]
 
 
 BOOK_3 = "EMV Book 3 v4.4 (EMVCo, October 2022)"

@@ -813,7 +813,7 @@ CVM_RESULTS_SOURCE = (
         (
             "410301",
             [
-                "CVM performed: plaintext PIN verified by the card.",
+                "CVM performed: plaintext PIN verification by the card.",
                 "If this CVM is unsuccessful: apply the next CV Rule.",
                 "Condition: if the terminal supports the CVM.",
                 "Result: failed.",
@@ -879,7 +879,7 @@ CVM_FAILED_NOTE = (
         (
             "010001",
             [
-                "CVM performed: plaintext PIN verified by the card.",
+                "CVM performed: plaintext PIN verification by the card.",
                 "If this CVM is unsuccessful: fail cardholder verification.",
                 "Condition: always.",
                 "Result: failed.",

@@ -119,49 +119,49 @@
             "note": "fail CVM processing."
           },
           "01": {
-            "note": "plaintext PIN verified by the card."
+            "note": "plaintext PIN verification by the card."
           },
           "02": {
-            "note": "enciphered PIN verified online."
+            "note": "online enciphered PIN verification."
           },
           "03": {
-            "note": "plaintext PIN verified by the card, and signature (paper)."
+            "note": "plaintext PIN verification by the card, and signature (paper)."
           },
           "04": {
-            "note": "enciphered PIN verified by the card."
+            "note": "enciphered PIN verification by the card."
           },
           "05": {
-            "note": "enciphered PIN verified by the card, and signature (paper)."
+            "note": "enciphered PIN verification by the card, and signature (paper)."
           },
           "06": {
-            "note": "facial biometric verified offline by the card."
+            "note": "offline facial biometric verification by the card."
           },
           "07": {
-            "note": "facial biometric verified online."
+            "note": "online facial biometric verification."
           },
           "08": {
-            "note": "finger biometric verified offline by the card."
+            "note": "offline finger biometric verification by the card."
           },
           "09": {
-            "note": "finger biometric verified online."
+            "note": "online finger biometric verification."
           },
           "0A": {
-            "note": "palm biometric verified offline by the card."
+            "note": "offline palm biometric verification by the card."
           },
           "0B": {
-            "note": "palm biometric verified online."
+            "note": "online palm biometric verification."
           },
           "0C": {
-            "note": "iris biometric verified offline by the card."
+            "note": "offline iris biometric verification by the card."
           },
           "0D": {
-            "note": "iris biometric verified online."
+            "note": "online iris biometric verification."
           },
           "0E": {
-            "note": "voice biometric verified offline by the card."
+            "note": "offline voice biometric verification by the card."
           },
           "0F": {
-            "note": "voice biometric verified online."
+            "note": "online voice biometric verification."
           },
           "1E": {
             "note": "signature (paper)."
