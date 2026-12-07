@@ -27,6 +27,18 @@
     "note": "Wrong length: the card rejected the length the command gave.",
     "source": "Oracle Java Card 3.2 API, javacard.framework.ISO7816.SW_WRONG_LENGTH (corroborates the ISO/IEC 7816-4 interindustry meaning; ISO/IEC 7816-4 itself not checked)"
   },
+  "6800": {
+    "note": "Command chaining failed (for example, after a chained VERIFY carrying biometric data).",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes, Table 4; 6.5.12.5 Processing State Returned in the Response Message; 10.5.6 Offline Biometric Verification Processing"
+  },
+  "6883": {
+    "note": "Last command of a chain was expected but not received: the card received the earlier commands of a chain but not its last command.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes, Table 4; 6.5.13 Command Chaining"
+  },
+  "6884": {
+    "note": "Command chaining not supported: the card does not accept a chain of several commands.",
+    "source": "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes, Table 4; 6.5.13 Command Chaining"
+  },
   "6983": {
     "note": "Authentication method blocked (for example, after VERIFY the PIN try limit was reached).",
     "source": "EMV Book 3 v4.3 (EMVCo), 6.3.5 Coding of the Status Bytes, Table 4"

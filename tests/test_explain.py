@@ -493,6 +493,12 @@ T0_ZERO_SW2_SOURCE = f"ISO/IEC 7816-3:2006, 12.2.6; {T0_SOURCE}"
 BOOK_3_V4_3_STATUS_BYTES_SOURCE = (
     "EMV Book 3 v4.3 (EMVCo), 6.3.5 Coding of the Status Bytes, Table 4"
 )
+BOOK_3_V4_4_STATUS_BYTES_SOURCE = (
+    "EMV Book 3 v4.4 (EMVCo), 6.3.5 Coding of the Status Bytes, Table 4"
+)
+BOOK_3_V4_4_CHAINING_SOURCE = (
+    f"{BOOK_3_V4_4_STATUS_BYTES_SOURCE}; 6.5.13 Command Chaining"
+)
 
 
 def oracle_iso7816_source(constant: str) -> str:
@@ -554,6 +560,30 @@ def oracle_iso7816_source(constant: str) -> str:
             ("Authentication method blocked (for example, after VERIFY the PIN "
             "try limit was reached)."),
             BOOK_3_V4_3_STATUS_BYTES_SOURCE,
+        ),
+        # Book 3 v4.4 6.3.5 Table 4, p. 48: the chaining status words (issue
+        # #50). 6.5.12.5, p. 73: a chained VERIFY that fails returns 6800;
+        # 10.5.6, p. 115: that chained VERIFY carries offline biometric data.
+        # 6.5.13, p. 75: 6883 and 6884 are chaining's specific errors.
+        (
+            "6800",
+            ("Command chaining failed (for example, after a chained VERIFY "
+            "carrying biometric data)."),
+            (f"{BOOK_3_V4_4_STATUS_BYTES_SOURCE}; "
+            "6.5.12.5 Processing State Returned in the Response Message; "
+            "10.5.6 Offline Biometric Verification Processing"),
+        ),
+        (
+            "6883",
+            ("Last command of a chain was expected but not received: the card "
+            "received the earlier commands of a chain but not its last command."),
+            BOOK_3_V4_4_CHAINING_SOURCE,
+        ),
+        (
+            "6884",
+            ("Command chaining not supported: the card does not accept a chain of "
+            "several commands."),
+            BOOK_3_V4_4_CHAINING_SOURCE,
         ),
         (
             "6700",
