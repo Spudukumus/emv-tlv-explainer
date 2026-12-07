@@ -828,6 +828,50 @@ def test_cvm_results_are_interpreted_and_a_failed_cvm_is_flagged(
     assert flag_codes_and_offsets(body) == flags
 
 
+# Pinned as a literal, not read from FLAG_CATALOGUE: issue #49 is about this
+# Note's wording being true whether a CVM failed or none was performed.
+CVM_FAILED_NOTE = (
+    "Cardholder verification failed. Either the Cardholder Verification Method "
+    "(CVM) shown in these CVM Results failed, for example a wrong PIN, or, when "
+    "they show no CVM performed, no CVM could be performed: no CV Rule in the "
+    "card's CVM List had its condition met, or the terminal does not support or "
+    "recognise any CVM whose condition was met."
+)
+
+
+@pytest.mark.parametrize(
+    ("cvm_results", "meanings"),
+    [
+        (
+            "3F0001",
+            ["CVM performed: no CVM performed.", "Result: failed."],
+        ),
+        (
+            "010001",
+            [
+                "CVM performed: plaintext PIN verified by the card.",
+                "If this CVM is unsuccessful: fail cardholder verification.",
+                "Condition: always.",
+                "Result: failed.",
+            ],
+        ),
+    ],
+    ids=["no-cvm-performed-failed", "plaintext-pin-failed"],
+)
+def test_the_cvm_failed_note_holds_whether_a_cvm_failed_or_none_was_performed(
+    cvm_results, meanings
+):
+    body = explain_one("9F3403" + cvm_results)
+
+    assert body["decode_tree"][0]["interpretation"]["meanings"] == meanings
+    assert [(f["code"], f["note"]) for f in body["flags"]] == [
+        ("cvm-failed", CVM_FAILED_NOTE)
+    ]
+    assert body["explanation"]["flags"] == [
+        {"code": "cvm-failed", "note": CVM_FAILED_NOTE}
+    ]
+
+
 @pytest.mark.parametrize(
     ("hex_", "interpretation"),
     [

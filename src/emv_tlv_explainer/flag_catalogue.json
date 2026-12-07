@@ -71,8 +71,8 @@
   },
   "cvm-failed": {
     "severity": "warning",
-    "note": "The Cardholder Verification Method (CVM) shown in these CVM Results failed, for example a wrong PIN. The CV Rule in the card's CVM List says whether the terminal then tries the next CVM or cardholder verification fails as a whole.",
-    "source": "EMV Book 4 v4.4 (EMVCo), Annex A4 CVM Results; EMV Book 3 v4.4 (EMVCo), Annex C3 Cardholder Verification Rule Format"
+    "note": "Cardholder verification failed. Either the Cardholder Verification Method (CVM) shown in these CVM Results failed, for example a wrong PIN, or, when they show no CVM performed, no CVM could be performed: no CV Rule in the card's CVM List had its condition met, or the terminal does not support or recognise any CVM whose condition was met.",
+    "source": "EMV Book 4 v4.4 (EMVCo), 6.3.4.5 CVM Results and Table 2; Annex A4 CVM Results; EMV Book 3 v4.4 (EMVCo), Annex C3 Cardholder Verification Rule Format; 10.5 Cardholder Verification"
   },
   "nesting-too-deep": {
     "severity": "error",
