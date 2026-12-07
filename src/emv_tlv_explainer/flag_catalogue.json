@@ -36,7 +36,7 @@
   },
   "offline-data-authentication-failed": {
     "severity": "warning",
-    "note": "The terminal tried to prove the card's data is genuine with SDA, DDA or CDA, and the check failed, so the card's data was not shown to be genuine. The terminal's and the issuer's action codes decide what happens to the transaction next.",
+    "note": "The terminal tried to prove the card's data is genuine with SDA, DDA, CDA or XDA, and the check failed, so the card's data was not shown to be genuine. The terminal's and the issuer's action codes decide what happens to the transaction next.",
     "source": "EMV Book 3 v4.4 (EMVCo), Annex C5 Terminal Verification Results; 10.7 Terminal Action Analysis"
   },
   "card-on-exception-file": {

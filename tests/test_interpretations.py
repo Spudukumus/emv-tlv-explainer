@@ -50,6 +50,66 @@ def test_every_flag_an_interpretation_raises_is_in_the_flag_catalogue(tag):
         ("95", "0000040000", "Byte 3 bit 3: An online CVM was captured."),
         # Book 3 Annex C5 Table 46, p. 179: TVR byte 1 bit 7 is "SDA failed".
         ("95", "4000000000", "Byte 1 bit 7: Static Data Authentication (SDA) failed."),
+        # Book 3 Annex C5 Table 46, p. 179: TVR byte 1 bit 1 is "XDA selected"
+        # (new in v4.4, issue #44).
+        (
+            "95",
+            "0100000000",
+            "Byte 1 bit 1: Extended Data Authentication (XDA) was selected.",
+        ),
+        # Book 3 Annex C5 Table 46, p. 179: TVR byte 2 bits 2 and 1 are
+        # "Biometric performed and successful" and "Biometric template format
+        # not supported" (new in v4.4, issue #44).
+        (
+            "95",
+            "0002000000",
+            "Byte 2 bit 2: Biometric verification was performed and was successful.",
+        ),
+        ("95", "0001000000", "Byte 2 bit 1: The biometric template format is not supported."),
+        # Book 3 Annex C5 Table 46, p. 180: TVR byte 3 bits 2 and 1 are
+        # "Biometric required, capture device not working" and "Biometric
+        # required, device present, subtype entry bypassed" (new in v4.4, issue #44).
+        (
+            "95",
+            "0000020000",
+            (
+                "Byte 3 bit 2: Biometric verification was required, but the biometric "
+                "capture device was not working."
+            ),
+        ),
+        (
+            "95",
+            "0000010000",
+            (
+                "Byte 3 bit 1: Biometric verification was required and the capture "
+                "device was present, but biometric subtype entry was bypassed."
+            ),
+        ),
+        # Book 3 Annex C5 Table 46, p. 180: TVR byte 4 bits 3, 2 and 1 are
+        # "Biometric Try Limit exceeded", "Selected Biometric Type not
+        # supported" and "XDA signature verification failed" (new in v4.4, issue #44).
+        ("95", "0000000400", "Byte 4 bit 3: The Biometric Try Limit was exceeded."),
+        ("95", "0000000200", "Byte 4 bit 2: The selected Biometric Type is not supported."),
+        (
+            "95",
+            "0000000100",
+            "Byte 4 bit 1: Extended Data Authentication (XDA) signature verification failed.",
+        ),
+        # Book 3 Annex C5 Table 46, p. 181: TVR byte 5 bits 3 and 2 are "CA
+        # ECC key missing" and "ECC key recovery failed" (new in v4.4, issue
+        # #44).
+        (
+            "95",
+            "0000000004",
+            (
+                "Byte 5 bit 3: The Certification Authority (CA) Elliptic Curve "
+                "Cryptography (ECC) key was missing."
+            ),
+        ),
+        ("95", "0000000002", "Byte 5 bit 2: Elliptic Curve Cryptography (ECC) key recovery failed."),
+        # Book 3 Annex C1 Table 41, p. 173: AIP byte 1 bit 8 is "XDA supported"
+        # (new in v4.4, issue #44).
+        ("82", "8000", "Byte 1 bit 8: Extended Data Authentication (XDA) is supported."),
         # Book 3 Annex C1 Table 41, p. 173: AIP byte 1 bit 1 is "CDA supported".
         ("82", "0100", "Byte 1 bit 1: CDA is supported."),
         # Book 3 Annex C6 Table 47, p. 182: TSI byte 1 bit 3 is "Script
