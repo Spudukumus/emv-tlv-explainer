@@ -1485,6 +1485,20 @@ def test_nesting_deeper_than_32_levels_is_malformed_input_and_still_explained():
     )
 
 
+def test_a_depth_32_template_holding_only_00_padding_returns_200_without_flags():
+    response = client.post(
+        "/explain", json={"hex": nested_hex(32, leaf="E10100"), "kind": "tlv"}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["flags"] == []
+    node = body["decode_tree"][0]
+    for _ in range(31):
+        [node] = node["children"]
+    assert (node["tag"], node["children"], node["value"]) == ("E1", [], "")
+
+
 def test_several_hundred_levels_of_nesting_under_4_kib_return_200():
     hex_ = nested_hex(600)
     assert len(hex_) // 2 <= 4096

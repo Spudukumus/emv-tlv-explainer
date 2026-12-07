@@ -162,7 +162,9 @@ def _decode_with_headers(
         i += length
         tag_hex = tag.hex().upper()
         if tag[0] & CONSTRUCTED:
-            if value and depth == MAX_NESTING_DEPTH:
+            # A value of only 00 padding holds no Data Object, like an empty one.
+            holds_data_object = any(byte != PADDING_BYTE for byte in value)
+            if depth == MAX_NESTING_DEPTH and holds_data_object:
                 # ADR-0011: its children would sit too deep, so none decode.
                 children_with_headers = []
                 flag = Flag(FlagCode.NESTING_TOO_DEEP, base + start)
