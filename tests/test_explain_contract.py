@@ -2,7 +2,9 @@
 
 The files in tests/contract/ hold each fixture's response bytes as the service
 returned them before the response models existed: publishing the shape must not
-change it.
+change it. The padded-template and partial-template fixtures were added later
+(issue #51), to pin that a Template's length is its encoded length, not its
+value's.
 """
 
 from pathlib import Path
@@ -36,6 +38,11 @@ FIXTURES = {
     "semantic-flags-only": Fixture(json_body("95054400800000", "tlv"), 200),
     # The second Data Object's length overruns the data: a partial Decode Tree.
     "malformed-input": Fixture(json_body("50034142439F07051234", "tlv"), 200),
+    # A Template whose declared length counts four bytes of 00 padding.
+    "padded-template": Fixture(json_body("700750014100000000", "tlv"), 200),
+    # A Template whose second Data Object's length overruns it: a partial
+    # Decode Tree.
+    "partial-template": Fixture(json_body("70065001419F0712", "tlv"), 200),
     "known-status-word": Fixture(
         json_body("770A82021980940408010100" "9000", "response"), 200
     ),
@@ -91,6 +98,23 @@ def test_each_fixture_returns_its_response_byte_for_byte_unchanged(name):
 
     assert response.status_code == FIXTURES[name].status
     assert response.content == (CONTRACT / f"{name}.json").read_bytes()
+
+
+@pytest.mark.parametrize(
+    ("name", "length", "value", "flag_codes"),
+    [
+        ("padded-template", 7, "500141", []),
+        ("partial-template", 6, "500141", ["length-overruns-data"]),
+    ],
+)
+def test_a_templates_length_is_as_encoded_and_its_value_leaves_out_padding_and_undecoded_bytes(
+    name, length, value, flag_codes
+):
+    response = client.post("/explain", **FIXTURES[name].request).json()
+    template = response["decode_tree"][0]
+
+    assert (template["length"], template["value"]) == (length, value)
+    assert [flag["code"] for flag in response["flags"]] == flag_codes
 
 
 @pytest.mark.parametrize("name", FIXTURES)
